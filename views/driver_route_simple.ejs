@@ -1,0 +1,517 @@
+<%-
+  include("layout", {
+    me,
+    body: `
+      <section class="card">
+        <h1>🗺️ Optimized Driver Route</h1>
+        <p class="hint">Google Maps optimized pickup and delivery route</p>
+        
+        <div class="base-location">
+          <strong>🏠 Base Location:</strong> 3091 Jarrow Ave, L4X 2C6, Canada
+        </div>
+        
+        <div class="route-controls">
+          <button onclick="refreshRoute()" class="button">🔄 Refresh Route</button>
+        </div>
+
+        <div class="route-steps">
+          <div class="route-step start">
+            <div class="step-number">🏠</div>
+            <div class="step-content">
+              <h3>🏠 Begin Route</h3>
+              <p><strong>Address:</strong> 3091 Jarrow Ave, L4X 2C6, Canada</p>
+              <p><strong>Action:</strong> Start your delivery route from base location</p>
+            </div>
+          </div>
+
+          ${(allStops && allStops.length > 0) ? allStops.map((stop, index) => {
+            if (stop.stop_type === 'pickup') {
+              return `
+                <div class="route-step pickup">
+                  <div class="step-number">🚚</div>
+                  <div class="step-content">
+                    <h3>🚚 PICKUP STOP ${index + 1}</h3>
+                    <p><strong>Address:</strong> ${stop.pickup_address}</p>
+                    ${stop.pickup_close_time ? `<p><strong>Close Time:</strong> ${stop.pickup_close_time}</p>` : ''}
+                    ${stop.pickup_name ? `<p><strong>Contact:</strong> ${stop.pickup_name}</p>` : ''}
+                    ${stop.po_number ? `<p><strong>PO Number:</strong> ${stop.po_number}</p>` : ''}
+                    ${stop.note ? `<p><strong>Note:</strong> ${stop.note}</p>` : ''}
+                    <p><strong>For Delivery To:</strong> ${stop.delivery_address}</p>
+                    <p><strong>Customer:</strong> ${stop.user_name}</p>
+                    <p><strong>Request #:</strong> ${stop.request_id}</p>
+                    ${stop.completed ? `
+                      <div class="step-actions">
+                        <span class="completed-badge">✓ Completed</span>
+                        ${stop.attachment_path ? `
+                          <div class="attachment-actions">
+                            <button class="button small view-btn" data-attachment-path="${stop.attachment_path}" title="View attachment">👁️ View</button>
+                            <button class="button small download-btn" data-attachment-path="${stop.attachment_path}" title="Download attachment">📥 Download</button>
+                          </div>
+                        ` : ''}
+                      </div>
+                    ` : ''}
+                  </div>
+                </div>
+              `;
+            } else {
+              return `
+                <div class="route-step delivery">
+                  <div class="step-number">📍</div>
+                  <div class="step-content">
+                    <h3>📍 DELIVERY STOP ${index + 1}</h3>
+                    <p><strong>Address:</strong> ${stop.delivery_address}</p>
+                    <p><strong>Delivery Date:</strong> ${stop.delivery_date}</p>
+                    ${stop.delivery_time ? `<p><strong>Delivery Time:</strong> ${stop.delivery_time}</p>` : ''}
+                    <p><strong>Customer:</strong> ${stop.user_name}</p>
+                    <p><strong>Request #:</strong> ${stop.request_id}</p>
+                    <p><strong>Pickups Status:</strong> ${stop.completed_pickups}/${stop.pickup_count} completed</p>
+                    ${stop.delivery_completed ? `
+                      <div class="step-actions">
+                        <span class="completed-badge">✓ Delivery Completed</span>
+                        ${stop.delivery_attachment_path ? `
+                          <div class="attachment-actions">
+                            <button class="button small view-btn" data-attachment-path="${stop.delivery_attachment_path}" title="View delivery attachment">👁️ View</button>
+                            <button class="button small download-btn" data-attachment-path="${stop.delivery_attachment_path}" title="Download delivery attachment">📥 Download</button>
+                          </div>
+                        ` : ''}
+                      </div>
+                    ` : ''}
+                  </div>
+                </div>
+              `;
+            }
+          }).join('') : '<p>No stops available for route optimization.</p>'}
+
+          <div class="route-step end">
+            <div class="step-number">🏠</div>
+            <div class="step-content">
+              <h3>🏠 Return to Base</h3>
+              <p><strong>Address:</strong> 3091 Jarrow Ave, L4X 2C6, Canada</p>
+              <p><strong>Action:</strong> Return to base location to complete your route</p>
+            </div>
+          </div>
+        </div>
+
+        ${optimizedRoute ? `
+          <div class="route-summary">
+            <h3>📊 Route Summary</h3>
+            <p><strong>Total Distance:</strong> ${Math.round(optimizedRoute.legs.reduce((total, leg) => total + leg.distance.value, 0) / 1000)} km</p>
+            <p><strong>Estimated Duration:</strong> ${Math.round(optimizedRoute.legs.reduce((total, leg) => total + leg.duration.value, 0) / 60)} minutes</p>
+          </div>
+        ` : ''}
+      </section>
+
+      <style>
+        .base-location {
+          background: #e8f4fd;
+          border: 2px solid #3498db;
+          border-radius: 8px;
+          padding: 15px;
+          margin: 15px 0;
+          text-align: center;
+          font-size: 1.1em;
+          color: #2c3e50;
+        }
+
+        .route-controls {
+          margin: 20px 0;
+          display: flex;
+          gap: 10px;
+        }
+
+        .route-steps {
+          display: flex;
+          flex-direction: column;
+          gap: 15px;
+          margin: 20px 0;
+        }
+
+        .route-step {
+          background: white;
+          border: 2px solid #e9ecef;
+          border-radius: 12px;
+          padding: 20px;
+          display: flex;
+          align-items: flex-start;
+          gap: 20px;
+          transition: all 0.3s ease;
+        }
+
+        .route-step.start {
+          border-color: #28a745;
+          background: #f8fff9;
+        }
+
+        .route-step.pickup {
+          border-color: #007bff;
+          background: #f8f9ff;
+        }
+
+        .route-step.delivery {
+          border-color: #ffc107;
+          background: #fffdf8;
+        }
+
+        .route-step.end {
+          border-color: #dc3545;
+          background: #fff8f8;
+        }
+
+        .step-number {
+          background: #007bff;
+          color: white;
+          width: 50px;
+          height: 50px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: bold;
+          font-size: 1.5em;
+          flex-shrink: 0;
+        }
+
+        .route-step.start .step-number {
+          background: #28a745;
+        }
+
+        .route-step.delivery .step-number {
+          background: #ffc107;
+          color: #333;
+        }
+
+        .route-step.end .step-number {
+          background: #dc3545;
+        }
+
+        .step-content {
+          flex: 1;
+        }
+
+        .step-content h3 {
+          margin: 0 0 10px 0;
+          color: #333;
+        }
+
+        .step-content p {
+          margin: 5px 0;
+          color: #666;
+        }
+
+        .step-actions {
+          margin-top: 15px;
+          display: flex;
+          gap: 10px;
+        }
+
+        .route-summary {
+          background: #f8f9fa;
+          border: 1px solid #dee2e6;
+          border-radius: 8px;
+          padding: 20px;
+          margin: 20px 0;
+        }
+
+        .route-summary h3 {
+          margin: 0 0 10px 0;
+          color: #333;
+        }
+
+        .route-summary p {
+          margin: 5px 0;
+          font-size: 1.1em;
+        }
+
+        /* Mobile Responsive Styles */
+        @media (max-width: 992px) {
+          .base-location {
+            font-size: 1rem;
+            padding: 12px;
+          }
+
+          .route-controls {
+            gap: 8px;
+          }
+
+          .route-controls .button {
+            font-size: 0.9rem;
+            padding: 10px 16px;
+          }
+
+          .route-steps {
+            gap: 12px;
+          }
+
+          .route-step {
+            padding: 15px;
+          }
+
+          .step-number {
+            width: 45px;
+            height: 45px;
+            font-size: 1.3em;
+          }
+
+          .route-summary {
+            padding: 15px;
+          }
+        }
+
+        @media (max-width: 768px) {
+          .base-location {
+            font-size: 0.95rem;
+            padding: 12px;
+            margin: 10px 0;
+          }
+
+          .route-controls {
+            flex-direction: column;
+            gap: 10px;
+          }
+
+          .route-controls .button {
+            width: 100%;
+            justify-content: center;
+            padding: 12px;
+            font-size: 0.95rem;
+          }
+
+          .route-steps {
+            gap: 15px;
+            margin: 15px 0;
+          }
+
+          .route-step {
+            flex-direction: column;
+            gap: 15px;
+            padding: 15px;
+            text-align: left;
+          }
+
+          .route-step.start, .route-step.end {
+            text-align: center;
+          }
+
+          .step-number {
+            width: 50px;
+            height: 50px;
+            font-size: 1.5em;
+            margin: 0 auto;
+          }
+
+          .step-content {
+            width: 100%;
+          }
+
+          .step-content h3 {
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+          }
+
+          .step-content p {
+            font-size: 0.9rem;
+            margin: 6px 0;
+          }
+
+          .step-actions {
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+          }
+
+          .step-actions .button {
+            flex: 1;
+            min-width: 120px;
+            justify-content: center;
+          }
+
+          .step-actions .completed-badge {
+            width: 100%;
+            text-align: center;
+            padding: 10px;
+            font-size: 0.9rem;
+          }
+
+          .attachment-actions {
+            display: flex;
+            flex-direction: row;
+            gap: 8px;
+            margin-top: 10px;
+          }
+
+          .attachment-actions .button {
+            flex: 1;
+          }
+
+          .route-summary {
+            padding: 15px;
+          }
+
+          .route-summary h3 {
+            font-size: 1.1rem;
+          }
+
+          .route-summary p {
+            font-size: 0.95rem;
+          }
+        }
+
+        @media (max-width: 480px) {
+          .base-location {
+            font-size: 0.9rem;
+            padding: 10px;
+          }
+
+          .route-controls .button {
+            padding: 10px;
+            font-size: 0.9rem;
+          }
+
+          .route-step {
+            padding: 12px;
+            gap: 12px;
+          }
+
+          .step-number {
+            width: 45px;
+            height: 45px;
+            font-size: 1.3em;
+          }
+
+          .step-content h3 {
+            font-size: 1rem;
+          }
+
+          .step-content p {
+            font-size: 0.85rem;
+            margin: 5px 0;
+          }
+
+          .step-actions .button {
+            font-size: 0.85rem;
+            padding: 8px 12px;
+          }
+
+          .completed-badge {
+            font-size: 0.85rem;
+            padding: 8px;
+          }
+
+          .attachment-actions .button {
+            font-size: 0.75rem;
+            padding: 6px 10px;
+          }
+
+          .route-summary {
+            padding: 12px;
+          }
+
+          .route-summary h3 {
+            font-size: 1rem;
+          }
+
+          .route-summary p {
+            font-size: 0.9rem;
+          }
+        }
+      </style>
+
+      <script>
+        async function refreshRoute() {
+          const button = document.querySelector('button[onclick="refreshRoute()"]');
+          const originalText = button.textContent;
+          button.textContent = '🔄 Refreshing...';
+          button.disabled = true;
+
+          try {
+            const response = await fetch('/api/driver/route-data');
+            const data = await response.json();
+
+            if (!response.ok) {
+              throw new Error(data.error || 'Failed to load route data');
+            }
+
+            // Rebuild the route steps HTML
+            const routeSteps = document.querySelector('.route-steps');
+            let stepsHTML = '<div class="route-step start">' +
+              '<div class="step-number">🏠</div>' +
+              '<div class="step-content">' +
+              '<h3>🏠 Begin Route</h3>' +
+              '<p><strong>Address:</strong> 3091 Jarrow Ave, L4X 2C6, Canada</p>' +
+              '<p><strong>Action:</strong> Start your delivery route from base location</p>' +
+              '</div>' +
+              '</div>';
+
+            if (data.allStops && data.allStops.length > 0) {
+              data.allStops.forEach((stop, index) => {
+                if (stop.stop_type === 'pickup') {
+                  stepsHTML += '<div class="route-step pickup">' +
+                    '<div class="step-number">🚚</div>' +
+                    '<div class="step-content">' +
+                    '<h3>🚚 PICKUP STOP ' + (index + 1) + '</h3>' +
+                    '<p><strong>Address:</strong> ' + stop.pickup_address + '</p>' +
+                    (stop.pickup_close_time ? '<p><strong>Close Time:</strong> ' + stop.pickup_close_time + '</p>' : '') +
+                    (stop.pickup_name ? '<p><strong>Contact:</strong> ' + stop.pickup_name + '</p>' : '') +
+                    (stop.po_number ? '<p><strong>PO Number:</strong> ' + stop.po_number + '</p>' : '') +
+                    (stop.note ? '<p><strong>Note:</strong> ' + stop.note + '</p>' : '') +
+                    '<p><strong>For Delivery To:</strong> ' + stop.delivery_address + '</p>' +
+                    '<p><strong>Customer:</strong> ' + stop.user_name + '</p>' +
+                    '<p><strong>Request #:</strong> ' + stop.request_id + '</p>' +
+                    '</div>' +
+                    '</div>';
+                } else {
+                  stepsHTML += '<div class="route-step delivery">' +
+                    '<div class="step-number">📍</div>' +
+                    '<div class="step-content">' +
+                    '<h3>📍 DELIVERY STOP ' + (index + 1) + '</h3>' +
+                    '<p><strong>Address:</strong> ' + stop.delivery_address + '</p>' +
+                    '<p><strong>Delivery Date:</strong> ' + stop.delivery_date + '</p>' +
+                    (stop.delivery_time ? '<p><strong>Delivery Time:</strong> ' + stop.delivery_time + '</p>' : '') +
+                    '<p><strong>Customer:</strong> ' + stop.user_name + '</p>' +
+                    '<p><strong>Request #:</strong> ' + stop.request_id + '</p>' +
+                    '<p><strong>Pickups Status:</strong> ' + stop.completed_pickups + '/' + stop.pickup_count + ' completed</p>' +
+                    '</div>' +
+                    '</div>';
+                }
+              });
+            } else {
+              stepsHTML += '<p>No stops available for route optimization.</p>';
+            }
+
+            stepsHTML += '<div class="route-step end">' +
+              '<div class="step-number">🏠</div>' +
+              '<div class="step-content">' +
+              '<h3>🏠 Return to Base</h3>' +
+              '<p><strong>Address:</strong> 3091 Jarrow Ave, L4X 2C6, Canada</p>' +
+              '<p><strong>Action:</strong> Return to base location to complete your route</p>' +
+              '</div>' +
+              '</div>';
+
+            routeSteps.innerHTML = stepsHTML;
+
+            // Update route summary if available
+            if (data.optimizedRoute) {
+              const summaryElement = document.querySelector('.route-summary');
+              if (summaryElement) {
+                const distance = Math.round(data.optimizedRoute.distance / 1000);
+                const duration = Math.round(data.optimizedRoute.duration / 60);
+                summaryElement.innerHTML = '<h3>📊 Route Summary</h3>' +
+                  '<p><strong>Total Distance:</strong> ' + distance + ' km</p>' +
+                  '<p><strong>Estimated Duration:</strong> ' + duration + ' minutes</p>' +
+                  '<p><strong>Total Stops:</strong> ' + data.allStops.length + '</p>';
+              }
+            }
+
+            alert('Route refreshed! Found ' + (data.allStops ? data.allStops.length : 0) + ' stops.');
+          } catch (error) {
+            console.error('Refresh route error:', error);
+            alert('Error refreshing route: ' + error.message);
+          } finally {
+            button.textContent = originalText;
+            button.disabled = false;
+          }
+        }
+      </script>
+    `
+  })
+%>

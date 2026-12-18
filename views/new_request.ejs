@@ -1,0 +1,2336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create New Request - Shipping Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: none;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.7;
+        }
+
+        .form-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #f0f0f0;
+            transition: all 0.3s ease;
+        }
+
+        .section:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-icon {
+            font-size: 1.2em;
+        }
+
+        .file-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+            background: white;
+        }
+
+        .file-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .error {
+            border-color: #dc3545 !important;
+            box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+        }
+
+        .error-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #dc3545;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+            z-index: 1000;
+            font-weight: 500;
+        }
+
+        .help-text {
+            display: block;
+            margin-top: 5px;
+            font-size: 0.9em;
+            color: #666;
+            font-style: italic;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group.half {
+            display: inline-block;
+            width: 48%;
+            margin-right: 4%;
+        }
+
+        .form-group.half:last-child {
+            margin-right: 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            font-size: 0.95em;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #fafbfc;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        /* Validation error styles */
+        .error {
+            border-color: #dc3545 !important;
+            background-color: #fff5f5 !important;
+            box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1) !important;
+        }
+
+        .error-message {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #dc3545;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+            z-index: 10000;
+            font-weight: 600;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        .pickup-section {
+            background: #f8f9fa;
+            border-color: #e1e5e9;
+        }
+
+        .delivery-section {
+            background: #f1f3f4;
+            border-color: #e1e5e9;
+        }
+
+        .button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .button:active {
+            transform: translateY(0);
+        }
+
+        .submit-container {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .add-pickup-btn {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            color: #333;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .add-pickup-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 154, 158, 0.3);
+        }
+
+        .pickup-item {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid #f0f0f0;
+            position: relative;
+        }
+
+        .pickup-item h4 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .remove-pickup {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .remove-pickup:hover {
+            background: #ff3742;
+        }
+
+        .address-fields {
+            display: none;
+            margin-top: 15px;
+        }
+
+        .address-fields.show {
+            display: block;
+        }
+
+        .attachments-container {
+            margin-top: 10px;
+        }
+
+        .attachment-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .add-attachment-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .add-attachment-btn:hover {
+            background: #218838;
+        }
+
+        .remove-attachment {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .file-drop-zone {
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            background: #f9f9f9;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 8px;
+        }
+
+        .file-drop-zone:hover {
+            border-color: #007bff;
+            background: #f0f8ff;
+        }
+
+        .file-drop-zone.dragover {
+            border-color: #007bff;
+            background: #e6f3ff;
+            transform: scale(1.02);
+        }
+
+        .drop-zone-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .drop-zone-icon {
+            font-size: 2em;
+            color: #666;
+        }
+
+        .drop-zone-text p {
+            margin: 0;
+            color: #666;
+        }
+
+        .click-to-browse {
+            color: #007bff;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .file-info {
+            font-size: 0.9em;
+            color: #999;
+        }
+
+        .file-drop-zone.has-file {
+            border-color: #28a745;
+            background: #f0fff4;
+        }
+
+        .file-drop-zone.has-file .drop-zone-icon {
+            color: #28a745;
+        }
+
+        .file-drop-zone.has-file .drop-zone-text p {
+            color: #28a745;
+        }
+
+        .browse-key-icon {
+            font-size: 1.5em;
+            color: #667eea;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 8px;
+            padding: 8px;
+            border-radius: 50%;
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .browse-key-icon:hover {
+            color: #5a67d8;
+            background: rgba(102, 126, 234, 0.2);
+            border-color: rgba(102, 126, 234, 0.4);
+            transform: scale(1.1);
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .browse-key-icon:active {
+            transform: scale(0.95);
+        }
+
+        /* New Simple Attachment Styles */
+        .simple-attachment-container {
+            margin-top: 8px;
+        }
+
+        .attachment-upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            background: #fafbfc;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .attachment-upload-area:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateY(-1px);
+        }
+
+        .upload-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .upload-icon {
+            font-size: 3em;
+            color: #667eea;
+            opacity: 0.7;
+        }
+
+        .upload-text {
+            text-align: center;
+        }
+
+        .upload-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #333;
+            margin: 0 0 4px 0;
+        }
+
+        .upload-subtitle {
+            font-size: 0.9em;
+            color: #666;
+            margin: 0;
+        }
+
+        .browse-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .browse-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .browse-btn:active {
+            transform: translateY(0);
+        }
+
+        .file-preview {
+            border: 2px solid #28a745;
+            border-radius: 12px;
+            padding: 16px;
+            background: #f0fff4;
+            margin-top: 12px;
+        }
+
+        .preview-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .file-icon {
+            font-size: 2em;
+            color: #28a745;
+        }
+
+        .file-details {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: #333;
+            margin: 0 0 4px 0;
+            font-size: 1em;
+        }
+
+        .file-size {
+            color: #666;
+            margin: 0;
+            font-size: 0.9em;
+        }
+
+        .remove-file-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .remove-file-btn:hover {
+            background: #c82333;
+            transform: scale(1.1);
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 0 10px;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .back-btn {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(108, 117, 125, 0.4);
+        }
+
+        .logout-btn {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .form-group.half {
+                width: 100%;
+                margin-right: 0;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .form-container {
+                padding: 20px;
+            }
+
+            .navigation {
+                padding: 0 5px;
+            }
+
+            .nav-btn {
+                padding: 8px 15px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="navigation">
+            <button onclick="window.history.back()" class="nav-btn back-btn">
+                ← Back
+            </button>
+        </div>
+        
+        <div class="header">
+            <h1>📦 Create New Shipment</h1>
+            <p>Fill out the form below to create a new shipping request</p>
+        </div>
+
+        <div class="form-container">
+            <form method="post" action="/request/create" enctype="multipart/form-data">
+                
+                <!-- Pickup Section -->
+                <div class="section pickup-section">
+                    <div class="section-title">
+                        <span class="section-icon">📦</span>
+                        Pickup From
+                    </div>
+                    
+                    <div id="pickups">
+                        <div class="pickup-item">
+                            <h4>Pickup #1</h4>
+                            <div class="form-group">
+                                <label>Date</label>
+                                <input type="date" name="pickup_date[]" required value="<%= new Date().toISOString().split('T')[0] %>">
+                            </div>
+                            <div class="form-group">
+                                <label>Latest Pickup Time</label>
+                                <select name="pickup_time[]">
+                                    <option value="07:00">7:00 AM</option>
+                                    <option value="07:30">7:30 AM</option>
+                                    <option value="08:00">8:00 AM</option>
+                                    <option value="08:30">8:30 AM</option>
+                                    <option value="09:00">9:00 AM</option>
+                                    <option value="09:30">9:30 AM</option>
+                                    <option value="10:00">10:00 AM</option>
+                                    <option value="10:30">10:30 AM</option>
+                                    <option value="11:00" selected>11:00 AM</option>
+                                    <option value="11:30">11:30 AM</option>
+                                    <option value="12:00">12:00 PM</option>
+                                    <option value="12:30">12:30 PM</option>
+                                    <option value="13:00">1:00 PM</option>
+                                    <option value="13:30">1:30 PM</option>
+                                    <option value="14:00">2:00 PM</option>
+                                    <option value="14:30">2:30 PM</option>
+                                    <option value="15:00">3:00 PM</option>
+                                    <option value="15:30">3:30 PM</option>
+                                    <option value="16:00">4:00 PM</option>
+                                    <option value="16:30">4:30 PM</option>
+                                    <option value="17:00">5:00 PM</option>
+                                    <option value="17:30">5:30 PM</option>
+                                    <option value="18:00">6:00 PM</option>
+                                    <option value="18:30">6:30 PM</option>
+                                    <option value="19:00">7:00 PM</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Address Selection</label>
+                                <select class="pickup-address-select" name="pickup_address_type[]">
+                                    <option value="">-- Select Address --</option>
+                                    <option value="new">📍 New Address</option>
+                                    <option disabled>────────────────────────────</option>
+                                    <option value="existing" data-address="1 Whitmore Road, Units 21-24, Woodbridge, Ontario" data-postal="L4L 8G4" data-nickname="McKay Boiler Supplies - Woodbridge" data-city="Woodbridge" data-pinned="true">📌 McKay Boiler Supplies - Woodbridge - 1 Whitmore Road, Units 21-24, Woodbridge, Ontario, L4L 8G4</option>
+                                    <option value="existing" data-address="5250 Satellite Dr, Unit 8, Mississauga, ON" data-postal="L4W 5G5" data-nickname="McKay Boiler Supplies - Mississauga" data-pinned="true">📌 McKay Boiler Supplies - Mississauga - 5250 Satellite Dr, Unit 8, Mississauga, ON L4W 5G5</option>
+                                    <option value="existing" data-address="1185 Franklin Blvd, Unit 3, Cambridge, ON" data-city="Cambridge" data-unit="3" data-postal="N1R 7Y5" data-nickname="McKay Boiler Supplies - Cambridge" data-pinned="true">📌 McKay Boiler Supplies - Cambridge - 1185 Franklin Blvd, Unit 3, Cambridge, ON N1R 7Y5</option>
+                                    <option value="existing" data-address="3091 Jarrow Ave, Mississauga, ON" data-postal="L4X 2C6" data-nickname="E J Walsh" data-pinned="true">📌 E J Walsh - 3091 Jarrow Ave, Mississauga, ON L4X 2C6</option>
+                                    <option disabled>────────────────────────────</option>
+                                    <!-- Frequent addresses will be loaded here -->
+                                </select>
+                                <input type="hidden" name="pickup_address[]" class="pickup-address-hidden" value="">
+                            </div>
+
+                            <div class="pickup-address-fields" style="display: none;">
+                                <div class="form-group">
+                                    <label>Contact Name</label>
+                                    <input type="text" name="pickup_name[]" placeholder="Pickup contact name">
+                                </div>
+                                <div class="form-group">
+                                    <label>Name</label>
+                                    <input type="text" name="pickup_nickname[]" placeholder="e.g., McKay Boiler Supplies, E J Walsh">
+                                </div>
+                                <div class="form-group half">
+                                    <label>Street Number</label>
+                                    <input type="text" name="pickup_street_number[]" placeholder="e.g., 123">
+                                </div>
+                                <div class="form-group half">
+                                    <label>Street Name</label>
+                                    <input type="text" name="pickup_street_name[]" placeholder="e.g., Main Street">
+                                </div>
+                                <div class="form-group half">
+                                    <label>Unit Number (Optional)</label>
+                                    <input type="text" name="pickup_unit[]" placeholder="e.g., Unit 5A">
+                                </div>
+                                <div class="form-group half">
+                                    <label>City</label>
+                                    <select name="pickup_city[]">
+                                        <option value="">-- Select City --</option>
+                                        <option value="Toronto">Toronto</option>
+                                        <option value="Mississauga">Mississauga</option>
+                                        <option value="Brampton">Brampton</option>
+                                        <option value="Hamilton">Hamilton</option>
+                                        <option value="London">London</option>
+                                        <option value="Markham">Markham</option>
+                                        <option value="Vaughan">Vaughan</option>
+                                        <option value="Kitchener">Kitchener</option>
+                                        <option value="Windsor">Windsor</option>
+                                        <option value="Richmond Hill">Richmond Hill</option>
+                                        <option value="Oakville">Oakville</option>
+                                        <option value="Burlington">Burlington</option>
+                                        <option value="Oshawa">Oshawa</option>
+                                        <option value="Barrie">Barrie</option>
+                                        <option value="St. Catharines">St. Catharines</option>
+                                        <option value="Cambridge">Cambridge</option>
+                                        <option value="Kingston">Kingston</option>
+                                        <option value="Guelph">Guelph</option>
+                                        <option value="Thunder Bay">Thunder Bay</option>
+                                        <option value="Sudbury">Sudbury</option>
+                                        <option value="Waterloo">Waterloo</option>
+                                        <option value="Brantford">Brantford</option>
+                                        <option value="Pickering">Pickering</option>
+                                        <option value="Niagara Falls">Niagara Falls</option>
+                                        <option value="Peterborough">Peterborough</option>
+                                        <option value="Sarnia">Sarnia</option>
+                                        <option value="Sault Ste. Marie">Sault Ste. Marie</option>
+                                        <option value="Welland">Welland</option>
+                                        <option value="North Bay">North Bay</option>
+                                        <option value="Belleville">Belleville</option>
+                                        <option value="Woodbridge">Woodbridge</option>
+                                    </select>
+                                </div>
+                                <div class="form-group half">
+                                    <label>Postal Code</label>
+                                    <input type="text" name="pickup_postal_code[]" placeholder="e.g., L4X 2C6" pattern="[A-Za-z][0-9][A-Za-z] [0-9][A-Za-z][0-9]">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Note</label>
+                                <textarea name="pickup_note[]" rows="3" placeholder="Any additional notes..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Attachment (PO/SO/PS)</label>
+                                <div class="simple-attachment-container" id="simple_attachment_0">
+                                    <input type="file" name="pickup_attachment_0[]" accept="image/*,.pdf,.doc,.docx" style="display:none;" id="file_input_0" />
+                                    <div class="attachment-upload-area" id="upload_area_0">
+                                        <div class="upload-content">
+                                            <div class="upload-icon">📄</div>
+                                            <div class="upload-text">
+                                                <p class="upload-title">No file selected</p>
+                                                <p class="upload-subtitle">Click to browse your computer</p>
+                                            </div>
+                                            <button type="button" class="browse-btn">
+                                                Browse Files
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="file-preview" id="file_preview_0" style="display:none;">
+                                        <div class="preview-content">
+                                            <div class="file-icon">📎</div>
+                                            <div class="file-details">
+                                                <p class="file-name" id="file_name_0"></p>
+                                                <p class="file-size" id="file_size_0"></p>
+                                            </div>
+                                            <button type="button" class="remove-file-btn" onclick="removeFile(0)">×</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <span class="help-text">Upload Purchase Order, Sales Order, or Packing Slip document (Images, PDF, Word docs accepted)</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="button" class="add-pickup-btn" id="addPickup">➕ Add Another Pickup</button>
+                </div>
+
+                <!-- Delivery Section -->
+                <div class="section delivery-section">
+                    <div class="section-title">
+                        <span class="section-icon">🚚</span>
+                        Deliver To
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" name="delivery_date" required value="<%= new Date().toISOString().split('T')[0] %>">
+                    </div>
+                    <div class="form-group">
+                        <label>Latest Delivery Time</label>
+                        <select name="delivery_time">
+                            <option value="07:00">7:00 AM</option>
+                            <option value="07:30">7:30 AM</option>
+                            <option value="08:00">8:00 AM</option>
+                            <option value="08:30">8:30 AM</option>
+                            <option value="09:00">9:00 AM</option>
+                            <option value="09:30">9:30 AM</option>
+                            <option value="10:00">10:00 AM</option>
+                            <option value="10:30">10:30 AM</option>
+                            <option value="11:00">11:00 AM</option>
+                            <option value="11:30">11:30 AM</option>
+                            <option value="12:00">12:00 PM</option>
+                            <option value="12:30">12:30 PM</option>
+                            <option value="13:00">1:00 PM</option>
+                            <option value="13:30">1:30 PM</option>
+                            <option value="14:00">2:00 PM</option>
+                            <option value="14:30">2:30 PM</option>
+                            <option value="15:00">3:00 PM</option>
+                            <option value="15:30">3:30 PM</option>
+                            <option value="16:00">4:00 PM</option>
+                            <option value="16:30" selected>4:30 PM</option>
+                            <option value="17:00">5:00 PM</option>
+                            <option value="17:30">5:30 PM</option>
+                            <option value="18:00">6:00 PM</option>
+                            <option value="18:30">6:30 PM</option>
+                            <option value="19:00">7:00 PM</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Address Selection</label>
+                        <select id="deliveryAddressSelect" name="delivery_address_type">
+                            <option value="">-- Select Address --</option>
+                            <option value="new">📍 New Address</option>
+                            <option disabled>────────────────────────────</option>
+                            <option value="existing" data-address="1 Whitmore Road, Units 21-24, Woodbridge, Ontario" data-postal="L4L 8G4" data-nickname="McKay Boiler Supplies - Woodbridge" data-pinned="true">📌 McKay Boiler Supplies - Woodbridge - 1 Whitmore Road, Units 21-24, Woodbridge, Ontario, L4L 8G4</option>
+                            <option value="existing" data-address="5250 Satellite Dr, Unit 8, Mississauga, ON" data-postal="L4W 5G5" data-nickname="McKay Boiler Supplies - Mississauga" data-pinned="true">📌 McKay Boiler Supplies - Mississauga - 5250 Satellite Dr, Unit 8, Mississauga, ON L4W 5G5</option>
+                            <option value="existing" data-address="1185 Franklin Blvd, Unit 3, Cambridge, ON" data-city="Cambridge" data-unit="3" data-postal="N1R 7Y5" data-nickname="McKay Boiler Supplies - Cambridge" data-pinned="true">📌 McKay Boiler Supplies - Cambridge - 1185 Franklin Blvd, Unit 3, Cambridge, ON N1R 7Y5</option>
+                            <option value="existing" data-address="3091 Jarrow Ave, Mississauga, ON" data-postal="L4X 2C6" data-nickname="E J Walsh" data-pinned="true">📌 E J Walsh - 3091 Jarrow Ave, Mississauga, ON L4X 2C6</option>
+                            <option disabled>────────────────────────────</option>
+                            <!-- Frequent addresses will be loaded here -->
+                        </select>
+                        <input type="hidden" name="delivery_address" class="delivery-address-hidden" value="">
+                    </div>
+
+                    <div id="deliveryAddressFields" class="address-fields" style="display: none;">
+                        <div class="form-group">
+                            <label>Contact Name</label>
+                            <input type="text" name="delivery_contact_name" placeholder="Delivery contact name">
+                        </div>
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" name="delivery_nickname" placeholder="e.g., McKay Boiler Supplies, E J Walsh">
+                        </div>
+                        <div class="form-group half">
+                            <label>Street Number</label>
+                            <input type="text" name="delivery_street_number" placeholder="e.g., 123">
+                        </div>
+                        <div class="form-group half">
+                            <label>Street Name</label>
+                            <input type="text" name="delivery_street_name" placeholder="e.g., Main Street">
+                        </div>
+                        <div class="form-group half">
+                            <label>Unit Number (Optional)</label>
+                            <input type="text" name="delivery_unit" placeholder="e.g., Unit 5A">
+                        </div>
+                        <div class="form-group half">
+                            <label>City</label>
+                            <select name="delivery_city">
+                                <option value="">-- Select City --</option>
+                                <option value="Toronto">Toronto</option>
+                                <option value="Mississauga">Mississauga</option>
+                                <option value="Brampton">Brampton</option>
+                                <option value="Hamilton">Hamilton</option>
+                                <option value="London">London</option>
+                                <option value="Markham">Markham</option>
+                                <option value="Vaughan">Vaughan</option>
+                                <option value="Kitchener">Kitchener</option>
+                                <option value="Windsor">Windsor</option>
+                                <option value="Richmond Hill">Richmond Hill</option>
+                                <option value="Oakville">Oakville</option>
+                                <option value="Burlington">Burlington</option>
+                                <option value="Oshawa">Oshawa</option>
+                                <option value="Barrie">Barrie</option>
+                                <option value="St. Catharines">St. Catharines</option>
+                                <option value="Cambridge">Cambridge</option>
+                                <option value="Kingston">Kingston</option>
+                                <option value="Guelph">Guelph</option>
+                                <option value="Thunder Bay">Thunder Bay</option>
+                                <option value="Sudbury">Sudbury</option>
+                                <option value="Waterloo">Waterloo</option>
+                                <option value="Brantford">Brantford</option>
+                                <option value="Pickering">Pickering</option>
+                                <option value="Niagara Falls">Niagara Falls</option>
+                                <option value="Peterborough">Peterborough</option>
+                                <option value="Sarnia">Sarnia</option>
+                                <option value="Sault Ste. Marie">Sault Ste. Marie</option>
+                                <option value="Welland">Welland</option>
+                                <option value="North Bay">North Bay</option>
+                                <option value="Belleville">Belleville</option>
+                                <option value="Woodbridge">Woodbridge</option>
+                            </select>
+                        </div>
+                        <div class="form-group half">
+                            <label>Postal Code</label>
+                            <input type="text" name="delivery_postal_code" id="deliveryPostalCode" placeholder="e.g., L4X 2C6" pattern="[A-Za-z][0-9][A-Za-z] [0-9][A-Za-z][0-9]">
+                        </div>
+                    </div>
+
+
+                </div>
+
+
+                <div class="submit-container">
+                    <button type="submit" class="button">🚀 Submit Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.querySelectorAll('input[type="date"]').forEach(input => {
+                input.value = today;
+            });
+
+            // Initialize attachment systems
+            initializeAttachmentSystems();
+
+            // Load frequently used addresses
+            loadFrequentDeliveryAddresses();
+            loadFrequentPickupAddresses();
+
+            // Handle pickup address selection for existing pickup
+            const pickupSelect = document.querySelector('.pickup-address-select');
+            console.log('DEBUG: Found pickup select element:', pickupSelect);
+            setupPickupAddressListener(pickupSelect);
+            
+            // Initially hide address fields since nothing is selected
+            const initialAddressFields = document.querySelector('.pickup-address-fields');
+            if (initialAddressFields) {
+                initialAddressFields.style.display = 'none';
+                console.log('DEBUG: Initially hiding address fields');
+            }
+
+            // Handle "Add Another Pickup" button
+            const addPickupBtn = document.getElementById('addPickup');
+            console.log('DEBUG: Add pickup button found:', addPickupBtn);
+            if (addPickupBtn) {
+                console.log('DEBUG: Adding event listener to add pickup button');
+                addPickupBtn.addEventListener('click', function(e) {
+                    console.log('DEBUG: Add pickup button clicked!');
+                    e.preventDefault();
+                    addNewPickup();
+                });
+            } else {
+                console.error('DEBUG: Add pickup button not found!');
+            }
+
+            // Add real-time validation for delivery date/time
+            const deliveryDateInput = document.querySelector('input[name="delivery_date"]');
+            const deliveryTimeSelect = document.querySelector('select[name="delivery_time"]');
+            
+            if (deliveryDateInput) {
+                deliveryDateInput.addEventListener('change', validateDeliveryDateTime);
+            }
+            if (deliveryTimeSelect) {
+                deliveryTimeSelect.addEventListener('change', validateDeliveryDateTime);
+            }
+
+            // Add real-time validation for pickup dates
+            document.addEventListener('change', function(e) {
+                if (e.target.matches('input[name="pickup_date[]"]') || e.target.matches('select[name="pickup_time[]"]')) {
+                    validateDeliveryDateTime();
+                }
+            });
+
+        // Handle delivery address selection
+            const deliveryAddressSelect = document.getElementById('deliveryAddressSelect');
+            const addressFields = document.getElementById('deliveryAddressFields');
+            const postalCodeInput = document.getElementById('deliveryPostalCode');
+            
+            console.log('DEBUG: Delivery address select found:', deliveryAddressSelect);
+            console.log('DEBUG: Delivery address fields found:', addressFields);
+
+            deliveryAddressSelect.addEventListener('change', function() {
+                console.log('DEBUG: Delivery address select changed to:', this.value);
+                
+                if (this.value === 'new') {
+                    // Show empty address fields for new address
+                    addressFields.style.display = 'block';
+                    console.log('DEBUG: Showing delivery address fields for new address');
+                    
+                    // Clear hidden address field
+                    const hiddenAddressField = document.querySelector('input[name="delivery_address"]');
+                    if (hiddenAddressField) {
+                        hiddenAddressField.value = '';
+                    }
+                    
+                    // Clear all fields - ensure they are completely empty
+                    const contactNameField = document.querySelector('input[name="delivery_contact_name"]');
+                    const nicknameField = document.querySelector('input[name="delivery_nickname"]');
+                    const streetNumberField = document.querySelector('input[name="delivery_street_number"]');
+                    const streetNameField = document.querySelector('input[name="delivery_street_name"]');
+                    const unitField = document.querySelector('input[name="delivery_unit"]');
+                    const cityField = document.querySelector('select[name="delivery_city"]');
+                    const postalCodeField = document.querySelector('input[name="delivery_postal_code"]');
+                    
+                    if (contactNameField) contactNameField.value = '';
+                    if (nicknameField) nicknameField.value = '';
+                    if (streetNumberField) streetNumberField.value = '';
+                    if (streetNameField) streetNameField.value = '';
+                    if (unitField) unitField.value = '';
+                    if (cityField) cityField.value = '';
+                    if (postalCodeField) postalCodeField.value = '';
+                } else if (this.value && this.value !== 'new') {
+                    // Show address fields pre-filled with selected address
+                    addressFields.style.display = 'block';
+                    console.log('DEBUG: Showing delivery address fields for existing address');
+                    
+                    const selectedOption = this.options[this.selectedIndex];
+                    const fullAddress = selectedOption.dataset.address || '';
+                    const postalCode = selectedOption.dataset.postal || '';
+                    const nickname = selectedOption.dataset.nickname || '';
+                    const city = selectedOption.dataset.city || '';
+                    const unit = selectedOption.dataset.unit || '';
+                    
+                    console.log('DEBUG: Selected delivery option data:', {
+                        address: fullAddress,
+                        postal: postalCode,
+                        nickname: nickname,
+                        city: city,
+                        unit: unit
+                    });
+                    
+                    // Set the hidden delivery_address field with the full address
+                    const hiddenAddressField = document.querySelector('input[name="delivery_address"]');
+                    if (hiddenAddressField) {
+                        hiddenAddressField.value = fullAddress;
+                        console.log('DEBUG: Set hidden delivery_address to:', fullAddress);
+                    }
+                    
+                    // Parse the full address to extract components
+                    const addressParts = parseAddress(fullAddress);
+                    
+                    // Fill the individual fields with proper null checks
+                    const contactNameField = document.querySelector('input[name="delivery_contact_name"]');
+                    const nicknameField = document.querySelector('input[name="delivery_nickname"]');
+                    const streetNumberField = document.querySelector('input[name="delivery_street_number"]');
+                    const streetNameField = document.querySelector('input[name="delivery_street_name"]');
+                    const unitField = document.querySelector('input[name="delivery_unit"]');
+                    const cityField = document.querySelector('select[name="delivery_city"]');
+                    const postalCodeField = document.querySelector('input[name="delivery_postal_code"]');
+                    
+                    if (contactNameField) contactNameField.value = '';
+                    if (nicknameField) nicknameField.value = nickname || '';
+                    if (streetNumberField) streetNumberField.value = addressParts.streetNumber || '';
+                    if (streetNameField) streetNameField.value = addressParts.streetName || '';
+                    if (unitField) unitField.value = unit || addressParts.unit || '';
+                    if (cityField) cityField.value = city || addressParts.city || '';
+                    if (postalCodeField) postalCodeField.value = postalCode || '';
+                    
+                    console.log('DEBUG: Filled delivery address fields with:', {
+                        nickname: nickname,
+                        streetNumber: addressParts.streetNumber,
+                        streetName: addressParts.streetName,
+                        unit: unit || addressParts.unit,
+                        city: city || addressParts.city,
+                        postalCode: postalCode
+                    });
+                } else {
+                    // Hide all fields when nothing selected
+                    addressFields.style.display = 'none';
+                    console.log('DEBUG: Hiding delivery address fields - nothing selected');
+                    
+                    // Clear hidden address field
+                    const hiddenAddressField = document.querySelector('input[name="delivery_address"]');
+                    if (hiddenAddressField) {
+                        hiddenAddressField.value = '';
+                    }
+                }
+            });
+
+            // Add pickup functionality - removed duplicate event listener
+
+            // Form submission handler with AJAX
+            const form = document.querySelector('form');
+            form.addEventListener('submit', async function(e) {
+                // Debug: Log all pickup address fields before submission
+                const pickupAddressFields = document.querySelectorAll('input[name="pickup_address[]"]');
+                console.log('DEBUG: Pickup address fields before submission:');
+                pickupAddressFields.forEach((field, index) => {
+                    console.log(`  Pickup ${index + 1}: "${field.value}"`);
+                });
+                
+                // Debug: Check what files are being submitted
+                const fileInputs = document.querySelectorAll('input[type="file"]');
+                console.log('DEBUG: File inputs found before submission:', fileInputs.length);
+                fileInputs.forEach((input, index) => {
+                    console.log(`DEBUG: File input ${index}: name="${input.name}", files=${input.files.length}`);
+                    if (input.files.length > 0) {
+                        console.log(`DEBUG: File input ${index} file:`, input.files[0].name);
+                        console.log(`DEBUG: File input ${index} file size:`, input.files[0].size);
+                        console.log(`DEBUG: File input ${index} file type:`, input.files[0].type);
+                    } else {
+                        console.log(`DEBUG: File input ${index} has NO files selected`);
+                    }
+                });
+                
+                // Check form enctype
+                const form = document.getElementById('requestForm');
+                console.log('DEBUG: Form enctype:', form.enctype);
+                console.log('DEBUG: Form method:', form.method);
+                console.log('DEBUG: Form action:', form.action);
+                
+                // Debug: Also log the select values
+                const pickupSelects = document.querySelectorAll('select[name="pickup_address_type[]"]');
+                console.log('DEBUG: Pickup address type selects:');
+                pickupSelects.forEach((select, index) => {
+                    console.log(`  Pickup ${index + 1} select: "${select.value}"`);
+                });
+                
+                // Debug: Check for any validation errors
+                console.log('DEBUG: About to validate form');
+                e.preventDefault(); // Always prevent default submission
+                
+                // Clear previous error styling
+                clearValidationErrors();
+                
+                // Validate form
+                console.log('DEBUG: About to validate form');
+                const validationResult = validateForm();
+                console.log('DEBUG: Validation result:', validationResult);
+                
+                if (!validationResult) {
+                    console.log('DEBUG: Form validation failed - not submitting');
+                    showErrorMessage('Please fill all required fields highlighted in red.');
+                    return false;
+                }
+                
+                console.log('DEBUG: Form validation passed - proceeding with submission');
+                
+                const select = document.getElementById('deliveryAddressSelect');
+                
+                if (select.value === 'new') {
+                    // Build address from individual fields
+                    const streetNumber = document.querySelector('input[name="delivery_street_number"]');
+                    const streetName = document.querySelector('input[name="delivery_street_name"]');
+                    const unit = document.querySelector('input[name="delivery_unit"]');
+                    const city = document.querySelector('select[name="delivery_city"]');
+                    const postalCode = document.querySelector('input[name="delivery_postal_code"]');
+                    
+                    let fullAddress = '';
+                    if (streetNumber && streetNumber.value) fullAddress += streetNumber.value + ' ';
+                    if (streetName && streetName.value) fullAddress += streetName.value;
+                    if (unit && unit.value) fullAddress += ', ' + unit.value;
+                    if (city && city.value) fullAddress += ', ' + city.value;
+                    if (postalCode && postalCode.value) fullAddress += ', ' + postalCode.value;
+                    
+                    // Create hidden input for the full address
+                    const hiddenInput = document.createElement('input');
+                    hiddenInput.type = 'hidden';
+                    hiddenInput.name = 'delivery_address';
+                    hiddenInput.value = fullAddress;
+                    this.appendChild(hiddenInput);
+                } else if (select.value && select.value !== 'new') {
+                    // Build address from pre-filled fields
+                    const streetNumber = document.querySelector('input[name="delivery_street_number"]');
+                    const streetName = document.querySelector('input[name="delivery_street_name"]');
+                    const unit = document.querySelector('input[name="delivery_unit"]');
+                    const city = document.querySelector('select[name="delivery_city"]');
+                    const postalCode = document.querySelector('input[name="delivery_postal_code"]');
+                    
+                    let fullAddress = '';
+                    if (streetNumber && streetNumber.value) fullAddress += streetNumber.value + ' ';
+                    if (streetName && streetName.value) fullAddress += streetName.value;
+                    if (unit && unit.value) fullAddress += ', ' + unit.value;
+                    if (city && city.value) fullAddress += ', ' + city.value;
+                    if (postalCode && postalCode.value) fullAddress += ', ' + postalCode.value;
+                    
+                    // Create hidden input for the full address
+                    const hiddenInput = document.createElement('input');
+                    hiddenInput.type = 'hidden';
+                    hiddenInput.name = 'delivery_address';
+                    hiddenInput.value = fullAddress;
+                    this.appendChild(hiddenInput);
+                } else {
+                    // No address selected - show error
+                    showErrorMessage('Please select a delivery address or choose "New Address" to enter details.');
+                    return false;
+                }
+                
+                // Submit form via AJAX
+                try {
+                    const submitButton = document.querySelector('button[type="submit"]');
+                    const originalText = submitButton.textContent;
+                    submitButton.textContent = 'Creating Request...';
+                    submitButton.disabled = true;
+                    
+                    const formData = new FormData(this);
+                    
+                    console.log('DEBUG: About to submit form to /request/create');
+                    console.log('DEBUG: FormData contents:');
+                    for (let [key, value] of formData.entries()) {
+                        console.log(`  ${key}:`, value);
+                    }
+                    
+                    // Debug pickup data specifically
+                    console.log('DEBUG: Pickup-related form data:');
+                    const pickupKeys = Array.from(formData.keys()).filter(key => key.includes('pickup'));
+                    pickupKeys.forEach(key => {
+                        const values = formData.getAll(key);
+                        console.log(`  ${key}:`, values.length > 1 ? values : values[0]);
+                    });
+                    
+                    // Show visible debug info on page
+                    const debugDiv = document.createElement('div');
+                    debugDiv.style.cssText = 'position: fixed; top: 10px; right: 10px; background: #f0f0f0; padding: 10px; border: 2px solid #333; z-index: 9999; max-width: 500px; font-size: 12px; max-height: 80vh; overflow-y: auto;';
+                    
+                    // Get all pickup-related data
+                    const pickupAddresses = formData.getAll('pickup_address[]');
+                    const pickupStreetNames = formData.getAll('pickup_street_name[]');
+                    const pickupCities = formData.getAll('pickup_city[]');
+                    const pickupAddressTypes = formData.getAll('pickup_address_type[]');
+                    const pickupStreetNumbers = formData.getAll('pickup_street_number[]');
+                    
+                    debugDiv.innerHTML = `
+                        <strong>DEBUG: Form Data Being Sent</strong><br>
+                        <strong>Total Pickup Items:</strong> ${pickupAddresses.length}<br>
+                        <strong>Pickup Keys:</strong> ${pickupKeys.join(', ')}<br><br>
+                        <strong>Pickup Addresses:</strong><br>
+                        ${pickupAddresses.map((addr, i) => `${i + 1}. "${addr}"`).join('<br>')}<br><br>
+                        <strong>Pickup Address Types:</strong><br>
+                        ${pickupAddressTypes.map((type, i) => `${i + 1}. "${type}"`).join('<br>')}<br><br>
+                        <strong>Pickup Street Names:</strong><br>
+                        ${pickupStreetNames.map((name, i) => `${i + 1}. "${name}"`).join('<br>')}<br><br>
+                        <strong>Pickup Cities:</strong><br>
+                        ${pickupCities.map((city, i) => `${i + 1}. "${city}"`).join('<br>')}<br><br>
+                        <strong>Pickup Street Numbers:</strong><br>
+                        ${pickupStreetNumbers.map((num, i) => `${i + 1}. "${num}"`).join('<br>')}<br><br>
+                        <button onclick="this.parentElement.remove()" style="margin-top: 5px;">Close</button>
+                    `;
+                    document.body.appendChild(debugDiv);
+                    
+                    // Debug file inputs specifically
+                    console.log('DEBUG: File inputs in form:');
+                    const fileInputs = this.querySelectorAll('input[type="file"]');
+                    console.log('DEBUG: Found', fileInputs.length, 'file inputs');
+                    fileInputs.forEach((input, index) => {
+                        console.log(`DEBUG: File input ${index}:`, {
+                            name: input.name,
+                            files: input.files.length,
+                            fileNames: Array.from(input.files).map(f => f.name)
+                        });
+                    });
+                    
+                    const response = await fetch('/request/create', {
+                        method: 'POST',
+                        body: formData,
+                        credentials: 'same-origin'
+                    });
+                    
+                    console.log('DEBUG: Response received:', response.status, response.statusText);
+                    
+                    if (response.ok) {
+                        // Check if response is HTML (success page) or JSON (error)
+                        const contentType = response.headers.get('content-type');
+                        if (contentType && contentType.includes('text/html')) {
+                            // Success - redirect to requests page
+                            alert('Request created successfully!');
+                            window.location.href = '/requests';
+                        } else {
+                            const result = await response.json();
+                            alert('Request created successfully!');
+                            window.location.href = '/requests';
+                        }
+                    } else {
+                        // Handle error response
+                        const errorText = await response.text();
+                        console.log('Server error response:', errorText);
+                        
+                        if (errorText.includes('alert(')) {
+                            // Extract error message from the script tag
+                            const match = errorText.match(/alert\\('([^']+)'\\)/);
+                            if (match) {
+                                alert(match[1]);
+                            } else {
+                                alert('Please check your form data and try again.');
+                            }
+                        } else if (errorText.includes('Missing required fields:')) {
+                            const match = errorText.match(/Missing required fields: ([^']+)/);
+                            if (match) {
+                                alert('Missing required fields: ' + match[1]);
+                            } else {
+                                alert('Missing required fields. Please check your form.');
+                            }
+                        } else {
+                            alert('Error creating request: ' + (response.status === 400 ? 'Invalid form data' : 'Server error'));
+                        }
+                    }
+                } catch (error) {
+                    console.error('Form submission error:', error);
+                    alert('Error submitting form: ' + error.message);
+                } finally {
+                    const submitButton = document.querySelector('button[type="submit"]');
+                    if (submitButton) {
+                        submitButton.textContent = 'Create Request';
+                        submitButton.disabled = false;
+                    }
+                }
+            });
+        });
+
+        // Initialize attachment systems
+        function initializeAttachmentSystems() {
+            // Initialize pickup attachments
+            setupSimpleFileHandling(0);
+
+            // Delivery attachments removed as per requirements
+
+            // Add attachment button removed as per requirements (single attachment only)
+        }
+
+        // Simple file handling functions
+        const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB for more file types
+
+        function setupSimpleFileHandling(pickupIndex) {
+            console.log(`DEBUG: setupSimpleFileHandling called for pickup ${pickupIndex}`);
+            const fileInput = document.getElementById(`file_input_${pickupIndex}`);
+            const uploadArea = document.getElementById(`upload_area_${pickupIndex}`);
+            const filePreview = document.getElementById(`file_preview_${pickupIndex}`);
+            const fileName = document.getElementById(`file_name_${pickupIndex}`);
+            const fileSize = document.getElementById(`file_size_${pickupIndex}`);
+
+            console.log(`DEBUG: Elements found for pickup ${pickupIndex}:`, {
+                fileInput: !!fileInput,
+                uploadArea: !!uploadArea,
+                filePreview: !!filePreview,
+                fileName: !!fileName,
+                fileSize: !!fileSize
+            });
+
+            if (!fileInput || !uploadArea || !filePreview) {
+                console.error('Simple file handling elements not found for pickup', pickupIndex);
+                return;
+            }
+
+            // File input change handler
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    if (validateFile(file)) {
+                        showFilePreview(file, pickupIndex);
+                    } else {
+                        // Reset file input if validation fails
+                        fileInput.value = '';
+                    }
+                }
+            });
+
+            // Click on upload area to browse
+            uploadArea.addEventListener('click', function() {
+                fileInput.click();
+            });
+        }
+
+        function validateFile(file) {
+            // Check file size
+            if (file.size > MAX_FILE_BYTES) {
+                alert(`File too large. Maximum size is ${MAX_FILE_BYTES / (1024 * 1024)}MB.`);
+                return false;
+            }
+
+            // Check file type
+            const allowedTypes = [
+                'image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp',
+                'application/pdf',
+                'application/msword',
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+            ];
+
+            if (!allowedTypes.includes(file.type)) {
+                alert('File type not supported. Please select an image, PDF, or Word document.');
+                return false;
+            }
+
+            return true;
+        }
+
+        function showFilePreview(file, pickupIndex) {
+            const uploadArea = document.getElementById(`upload_area_${pickupIndex}`);
+            const filePreview = document.getElementById(`file_preview_${pickupIndex}`);
+            const fileName = document.getElementById(`file_name_${pickupIndex}`);
+            const fileSize = document.getElementById(`file_size_${pickupIndex}`);
+
+            // Hide upload area and show preview
+            uploadArea.style.display = 'none';
+            filePreview.style.display = 'block';
+
+            // Update file details
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+        }
+
+        function removeFile(pickupIndex) {
+            const fileInput = document.getElementById(`file_input_${pickupIndex}`);
+            const uploadArea = document.getElementById(`upload_area_${pickupIndex}`);
+            const filePreview = document.getElementById(`file_preview_${pickupIndex}`);
+
+            // Reset file input
+            fileInput.value = '';
+
+            // Show upload area and hide preview
+            uploadArea.style.display = 'block';
+            filePreview.style.display = 'none';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // addAttachment function removed as per requirements (single attachment only)
+
+        function removePickup(button) {
+            const pickupItem = button.closest('.pickup-item');
+            if (pickupItem) {
+                pickupItem.remove();
+            }
+        }
+
+
+        // Validation functions
+        function validateForm() {
+            let isValid = true;
+            const errors = [];
+
+            console.log('DEBUG CLIENT VALIDATION: Starting form validation');
+
+            // Validate pickup sections
+            const pickupItems = document.querySelectorAll('.pickup-item');
+            console.log('DEBUG CLIENT VALIDATION: Found', pickupItems.length, 'pickup items');
+            
+            pickupItems.forEach((pickup, index) => {
+                const pickupNumber = index + 1;
+                
+                // Check if pickup date is filled
+                const pickupDate = pickup.querySelector('input[name="pickup_date[]"]');
+                if (!pickupDate || !pickupDate.value.trim()) {
+                    markFieldError(pickupDate);
+                    errors.push(`Pickup #${pickupNumber}: Date is required`);
+                    isValid = false;
+                }
+
+                // Check if address is selected
+                const addressSelect = pickup.querySelector('.pickup-address-select');
+                if (!addressSelect || !addressSelect.value) {
+                    markFieldError(addressSelect);
+                    errors.push(`Pickup #${pickupNumber}: Please select an address`);
+                    isValid = false;
+                } else if (addressSelect.value !== 'new') {
+                    // For existing addresses, check if fields are properly filled
+                    const addressFields = pickup.querySelector('.pickup-address-fields');
+                    if (addressFields && addressFields.style.display !== 'none') {
+                        const streetName = pickup.querySelector('input[name="pickup_street_name[]"]');
+                        if (!streetName || !streetName.value.trim()) {
+                            markFieldError(streetName);
+                            errors.push(`Pickup #${pickupNumber}: Street name is required`);
+                            isValid = false;
+                        }
+                    }
+                }
+            });
+
+            // Validate delivery section
+            const deliveryDate = document.querySelector('input[name="delivery_date"]');
+            if (!deliveryDate || !deliveryDate.value.trim()) {
+                markFieldError(deliveryDate);
+                errors.push('Delivery date is required');
+                isValid = false;
+            }
+
+            const deliverySelect = document.getElementById('deliveryAddressSelect');
+            if (!deliverySelect || !deliverySelect.value) {
+                markFieldError(deliverySelect);
+                errors.push('Please select a delivery address');
+                isValid = false;
+            } else if (deliverySelect.value !== 'new') {
+                // For existing addresses, check if fields are properly filled
+                const addressFields = document.getElementById('deliveryAddressFields');
+                if (addressFields && addressFields.classList.contains('show')) {
+                    const streetName = document.querySelector('input[name="delivery_street_name"]');
+                    if (!streetName || !streetName.value.trim()) {
+                        markFieldError(streetName);
+                        errors.push('Delivery street name is required');
+                        isValid = false;
+                    }
+                }
+            }
+
+            // Validate that delivery date/time is not before pickup date/time
+            if (pickupItems.length > 0) {
+                const deliveryDate = document.querySelector('input[name="delivery_date"]');
+                const deliveryTime = document.querySelector('select[name="delivery_time"]');
+                
+                console.log('DEBUG CLIENT VALIDATION: deliveryDate =', deliveryDate?.value);
+                console.log('DEBUG CLIENT VALIDATION: deliveryTime =', deliveryTime?.value);
+                
+                if (deliveryDate && deliveryDate.value && deliveryTime && deliveryTime.value) {
+                    const deliveryDateTime = new Date(`${deliveryDate.value}T${deliveryTime.value}`);
+                    console.log('DEBUG CLIENT VALIDATION: deliveryDateTime =', deliveryDateTime);
+                    
+                    // Check against all pickup dates/times
+                    pickupItems.forEach((pickup, index) => {
+                        const pickupDate = pickup.querySelector('input[name="pickup_date[]"]');
+                        const pickupTime = pickup.querySelector('select[name="pickup_time[]"]');
+                        
+                        console.log(`DEBUG CLIENT VALIDATION: pickup #${index + 1} date =`, pickupDate?.value);
+                        console.log(`DEBUG CLIENT VALIDATION: pickup #${index + 1} time =`, pickupTime?.value);
+                        
+                        if (pickupDate && pickupDate.value && pickupTime && pickupTime.value) {
+                            const pickupDateTime = new Date(`${pickupDate.value}T${pickupTime.value}`);
+                            console.log(`DEBUG CLIENT VALIDATION: pickup #${index + 1} DateTime =`, pickupDateTime);
+                            console.log(`DEBUG CLIENT VALIDATION: delivery < pickup?`, deliveryDateTime < pickupDateTime);
+                            
+                            if (deliveryDateTime < pickupDateTime) {
+                                console.log('DEBUG CLIENT VALIDATION: ERROR - Delivery before pickup detected!');
+                                markFieldError(deliveryDate);
+                                markFieldError(deliveryTime);
+                                errors.push(`Delivery date/time cannot be before pickup #${index + 1} date/time`);
+                                isValid = false;
+                            }
+                        }
+                    });
+                }
+            }
+
+            console.log('DEBUG CLIENT VALIDATION: isValid =', isValid);
+            console.log('DEBUG CLIENT VALIDATION: errors =', errors);
+            return isValid;
+        }
+
+        function markFieldError(field) {
+            if (field) {
+                field.classList.add('error');
+                // Remove error styling after user starts typing
+                field.addEventListener('input', function() {
+                    this.classList.remove('error');
+                }, { once: true });
+            }
+        }
+
+        function clearValidationErrors() {
+            document.querySelectorAll('.error').forEach(field => {
+                field.classList.remove('error');
+            });
+            // Remove any existing error messages
+            const existingMessage = document.querySelector('.error-message');
+            if (existingMessage) {
+                existingMessage.remove();
+            }
+        }
+
+        function showErrorMessage(message) {
+            // Remove any existing error message
+            const existingMessage = document.querySelector('.error-message');
+            if (existingMessage) {
+                existingMessage.remove();
+            }
+
+            // Create new error message
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error-message';
+            errorDiv.textContent = message;
+            document.body.appendChild(errorDiv);
+
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (errorDiv.parentNode) {
+                    errorDiv.remove();
+                }
+            }, 5000);
+        }
+
+        // Parse full address into components
+        function parseAddress(fullAddress) {
+            const parts = {
+                streetNumber: '',
+                streetName: '',
+                unit: '',
+                city: '',
+                postalCode: ''
+            };
+
+            if (!fullAddress) return parts;
+
+            // Remove extra spaces and split by comma
+            const addressParts = fullAddress.split(',').map(part => part.trim());
+            
+            if (addressParts.length > 0) {
+                // First part usually contains street number and name
+                const streetPart = addressParts[0].trim();
+                const streetMatch = streetPart.match(/^(\d+)\s+(.+)$/);
+                
+                if (streetMatch) {
+                    parts.streetNumber = streetMatch[1];
+                    parts.streetName = streetMatch[2];
+                } else {
+                    parts.streetName = streetPart;
+                }
+            }
+
+            // Look for unit information and city in remaining parts
+            for (let i = 1; i < addressParts.length; i++) {
+                const part = addressParts[i].trim();
+                
+                // Check if it looks like a unit (contains "Unit", "Suite", "#", etc.)
+                if (part.match(/^(unit|suite|apt|apartment|#)\s*\d+/i) || 
+                    part.match(/^units?\s+[\d-]+/i) ||
+                    part.match(/unit\s*#\s*\d+/i)) {
+                    parts.unit = part;
+                }
+                
+                // Check if it's a city (common Ontario cities)
+                const cities = ['Toronto', 'Mississauga', 'Brampton', 'Hamilton', 'London', 'Markham', 'Vaughan', 
+                              'Kitchener', 'Windsor', 'Richmond Hill', 'Oakville', 'Burlington', 'Oshawa', 'Barrie', 
+                              'St. Catharines', 'Cambridge', 'Kingston', 'Guelph', 'Thunder Bay', 'Sudbury', 
+                              'Waterloo', 'Brantford', 'Pickering', 'Niagara Falls', 'Peterborough', 'Sarnia', 
+                              'Sault Ste. Marie', 'Welland', 'North Bay', 'Belleville', 'Woodbridge', 'Ontario'];
+                
+                if (cities.some(city => part.toLowerCase().includes(city.toLowerCase()))) {
+                    parts.city = cities.find(city => part.toLowerCase().includes(city.toLowerCase())) || '';
+                }
+            }
+
+            return parts;
+        }
+
+        // Setup pickup address selection listener
+        function setupPickupAddressListener(selectElement) {
+            if (!selectElement) {
+                console.log('DEBUG: setupPickupAddressListener called with null selectElement');
+                return;
+            }
+            console.log('DEBUG: Setting up pickup address listener for:', selectElement);
+
+            selectElement.addEventListener('change', function() {
+                console.log('DEBUG: Pickup address select changed to:', this.value);
+                console.log('DEBUG: Select element that changed:', this);
+                console.log('DEBUG: Select element classes:', this.className);
+                console.log('DEBUG: Select element name:', this.name);
+                
+                const pickupItem = this.closest('.pickup-item');
+                if (!pickupItem) {
+                    console.log('DEBUG: Pickup item not found!');
+                    return;
+                }
+                console.log('DEBUG: Found pickup item:', pickupItem);
+                console.log('DEBUG: Pickup item classes:', pickupItem.className);
+                
+                const addressFields = pickupItem.querySelector('.pickup-address-fields');
+                if (!addressFields) {
+                    console.log('DEBUG: Address fields not found in pickup item');
+                    return;
+                }
+                console.log('DEBUG: Found address fields:', addressFields);
+
+                if (this.value === 'new') {
+                    // Show empty address fields for new address
+                    addressFields.style.display = 'block';
+                    console.log('DEBUG: Showing address fields for new address');
+                    
+                    // Clear hidden address field
+                    const hiddenAddressField = pickupItem.querySelector('input[name="pickup_address[]"]');
+                    if (hiddenAddressField) {
+                        hiddenAddressField.value = '';
+                    }
+                    
+                    // Clear all fields for new address - ensure they are completely empty
+                    const nameField = pickupItem.querySelector('input[name="pickup_name[]"]');
+                    const nicknameField = pickupItem.querySelector('input[name="pickup_nickname[]"]');
+                    const streetNumberField = pickupItem.querySelector('input[name="pickup_street_number[]"]');
+                    const streetNameField = pickupItem.querySelector('input[name="pickup_street_name[]"]');
+                    const unitField = pickupItem.querySelector('input[name="pickup_unit[]"]');
+                    const cityField = pickupItem.querySelector('select[name="pickup_city[]"]');
+                    const postalCodeField = pickupItem.querySelector('input[name="pickup_postal_code[]"]');
+                    
+                    if (nameField) nameField.value = '';
+                    if (nicknameField) nicknameField.value = '';
+                    if (streetNumberField) streetNumberField.value = '';
+                    if (streetNameField) streetNameField.value = '';
+                    if (unitField) unitField.value = '';
+                    if (cityField) cityField.value = '';
+                    if (postalCodeField) postalCodeField.value = '';
+                    
+                    console.log('DEBUG: Cleared all pickup address fields for new address');
+                } else if (this.value && this.value !== 'new') {
+                    // Show address fields pre-filled with selected address
+                    addressFields.style.display = 'block';
+                    
+                    // Force parent elements to be visible too
+                    const pickupItem = addressFields.closest('.pickup-item');
+                    if (pickupItem) {
+                        pickupItem.style.display = 'block';
+                        console.log('DEBUG: Set pickup item display to block');
+                    }
+                    
+                    console.log('DEBUG: Showing address fields for existing address');
+                    console.log('DEBUG: Address fields element:', addressFields);
+                    console.log('DEBUG: Address fields display style:', addressFields.style.display);
+                    console.log('DEBUG: Address fields computed style:', window.getComputedStyle(addressFields).display);
+                    
+                    // Check parent elements (reuse pickupItem from above)
+                    const pickupContainer = pickupItem ? pickupItem.closest('.pickup-container') : null;
+                    
+                    // Pre-fill fields with selected address
+                    const selectedOption = this.options[this.selectedIndex];
+                    const fullAddress = selectedOption.dataset.address || '';
+                    const postalCode = selectedOption.dataset.postal || '';
+                    const nickname = selectedOption.dataset.nickname || '';
+                    const city = selectedOption.dataset.city || '';
+                    const unit = selectedOption.dataset.unit || '';
+                    
+                    console.log('DEBUG: Selected option data:', {
+                        address: fullAddress,
+                        postal: postalCode,
+                        nickname: nickname,
+                        city: city,
+                        unit: unit
+                    });
+                    
+                    // Set the hidden pickup_address field with the full address
+                    const hiddenAddressField = pickupItem.querySelector('input[name="pickup_address[]"]');
+                    if (hiddenAddressField) {
+                        hiddenAddressField.value = fullAddress;
+                        console.log('DEBUG: Set hidden pickup_address to:', fullAddress);
+                        console.log('DEBUG: Hidden field value after setting:', hiddenAddressField.value);
+                        
+                        // Show visible debug info
+                    } else {
+                        console.log('DEBUG: Hidden pickup_address field not found!');
+                    }
+                    
+                    // Parse the full address to extract components
+                    const addressParts = parseAddress(fullAddress);
+                    
+                    // Fill the individual fields with the actual data
+                    const nameField = pickupItem.querySelector('input[name="pickup_name[]"]');
+                    const nicknameField = pickupItem.querySelector('input[name="pickup_nickname[]"]');
+                    const streetNumberField = pickupItem.querySelector('input[name="pickup_street_number[]"]');
+                    const streetNameField = pickupItem.querySelector('input[name="pickup_street_name[]"]');
+                    const unitField = pickupItem.querySelector('input[name="pickup_unit[]"]');
+                    const cityField = pickupItem.querySelector('select[name="pickup_city[]"]');
+                    const postalCodeField = pickupItem.querySelector('input[name="pickup_postal_code[]"]');
+                    
+                    if (nameField) nameField.value = '';
+                    if (nicknameField) nicknameField.value = nickname || '';
+                    if (streetNumberField) streetNumberField.value = addressParts.streetNumber || '';
+                    if (streetNameField) streetNameField.value = addressParts.streetName || '';
+                    if (unitField) unitField.value = unit || addressParts.unit || '';
+                    if (cityField) cityField.value = city || addressParts.city || '';
+                    if (postalCodeField) postalCodeField.value = postalCode || '';
+                    
+                    console.log('DEBUG: Filled individual fields with:', {
+                        nickname: nickname,
+                        streetNumber: addressParts.streetNumber,
+                        streetName: addressParts.streetName,
+                        unit: unit || addressParts.unit,
+                        city: city || addressParts.city,
+                        postalCode: postalCode
+                    });
+                } else {
+                    // Hide fields when nothing selected
+                    addressFields.style.display = 'none';
+                    console.log('DEBUG: Hiding address fields - nothing selected');
+                    
+                    // Clear hidden address field
+                    const hiddenAddressField = pickupItem.querySelector('input[name="pickup_address[]"]');
+                    if (hiddenAddressField) {
+                        hiddenAddressField.value = '';
+                    }
+                }
+            });
+        }
+
+        async function loadFrequentDeliveryAddresses() {
+            try {
+                const response = await fetch('/api/frequent-delivery-addresses');
+                if (response.ok) {
+                    const addresses = await response.json();
+                    const select = document.getElementById('deliveryAddressSelect');
+                    
+                    // Get existing pinned addresses to avoid duplicates
+                    const existingAddresses = new Set();
+                    for (let i = 0; i < select.options.length; i++) {
+                        const option = select.options[i];
+                        if (option.dataset.address) {
+                            // Normalize address for better comparison
+                            const normalizedAddress = option.dataset.address
+                                .toLowerCase()
+                                .trim()
+                                .replace(/,\s*/g, ',') // Remove extra spaces after commas
+                                .replace(/\s+/g, ' '); // Normalize multiple spaces to single space
+                            existingAddresses.add(normalizedAddress);
+                        }
+                    }
+                    
+                    // Get pinned addresses to exclude from frequent addresses
+                    const pinnedAddresses = new Set();
+                    for (let i = 0; i < select.options.length; i++) {
+                        const option = select.options[i];
+                        if (option.dataset.pinned === 'true' && option.dataset.address) {
+                            const normalizedPinnedAddress = option.dataset.address
+                                .toLowerCase()
+                                .trim()
+                                .replace(/,\s*/g, ',')
+                                .replace(/\s+/g, ' ');
+                            pinnedAddresses.add(normalizedPinnedAddress);
+                        }
+                    }
+                    
+                    // Add frequently used addresses after the separator, avoiding duplicates and pinned addresses
+                    addresses.forEach(address => {
+                        const normalizedAddress = address.address
+                            .toLowerCase()
+                            .trim()
+                            .replace(/,\s*/g, ',') // Remove extra spaces after commas
+                            .replace(/\s+/g, ' '); // Normalize multiple spaces to single space
+                        
+                        // Skip if already exists or is a pinned address
+                        if (!existingAddresses.has(normalizedAddress) && !pinnedAddresses.has(normalizedAddress)) {
+                            const option = document.createElement('option');
+                            option.value = 'existing';
+                            option.setAttribute('data-address', address.address);
+                            option.setAttribute('data-postal', address.postal_code || '');
+                            option.setAttribute('data-nickname', address.nickname || '');
+                            const displayText = address.name 
+                                ? `${address.name} - ${address.address}`
+                                : address.address;
+                            option.textContent = displayText;
+                            select.appendChild(option);
+                            existingAddresses.add(normalizedAddress);
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading frequent delivery addresses:', error);
+            }
+        }
+
+        async function loadFrequentPickupAddresses() {
+            try {
+                const response = await fetch('/api/frequent-pickup-addresses');
+                if (response.ok) {
+                    const addresses = await response.json();
+                    const pickupSelects = document.querySelectorAll('.pickup-address-select');
+                    
+                    // Add frequently used addresses to all pickup selects
+                    pickupSelects.forEach(select => {
+                        loadFrequentPickupAddressesForSelect(select, addresses);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading frequent pickup addresses:', error);
+            }
+        }
+
+        async function loadFrequentPickupAddressesForSelect(select, addresses = null) {
+            try {
+                if (!addresses) {
+                    const response = await fetch('/api/frequent-pickup-addresses');
+                    if (!response.ok) return;
+                    addresses = await response.json();
+                }
+                
+                // Get existing pinned addresses to avoid duplicates
+                const existingAddresses = new Set();
+                for (let i = 0; i < select.options.length; i++) {
+                    const option = select.options[i];
+                    if (option.dataset.address) {
+                        // Normalize address for better comparison
+                        const normalizedAddress = option.dataset.address
+                            .toLowerCase()
+                            .trim()
+                            .replace(/,\s*/g, ',') // Remove extra spaces after commas
+                            .replace(/\s+/g, ' '); // Normalize multiple spaces to single space
+                        existingAddresses.add(normalizedAddress);
+                    }
+                }
+                
+                // Get pinned addresses to exclude from frequent addresses
+                const pinnedAddresses = new Set();
+                for (let i = 0; i < select.options.length; i++) {
+                    const option = select.options[i];
+                    if (option.dataset.pinned === 'true' && option.dataset.address) {
+                        const normalizedPinnedAddress = option.dataset.address
+                            .toLowerCase()
+                            .trim()
+                            .replace(/,\s*/g, ',')
+                            .replace(/\s+/g, ' ');
+                        pinnedAddresses.add(normalizedPinnedAddress);
+                    }
+                }
+                
+                // Add frequently used addresses after the separator, avoiding duplicates and pinned addresses
+                addresses.forEach(address => {
+                    const normalizedAddress = address.address
+                        .toLowerCase()
+                        .trim()
+                        .replace(/,\s*/g, ',') // Remove extra spaces after commas
+                        .replace(/\s+/g, ' '); // Normalize multiple spaces to single space
+                    
+                    // Skip if already exists or is a pinned address
+                    if (!existingAddresses.has(normalizedAddress) && !pinnedAddresses.has(normalizedAddress)) {
+                        const option = document.createElement('option');
+                        option.value = 'existing';
+                        option.setAttribute('data-address', address.address);
+                        option.setAttribute('data-postal', address.postal_code || '');
+                        option.setAttribute('data-nickname', address.nickname || '');
+                        const displayText = address.name 
+                            ? `${address.name} - ${address.address}`
+                            : address.address;
+                        option.textContent = displayText;
+                        select.appendChild(option);
+                        existingAddresses.add(normalizedAddress);
+                    }
+                });
+            } catch (error) {
+                console.error('Error loading frequent pickup addresses for select:', error);
+            }
+        }
+
+        // Real-time validation for delivery date/time
+        function validateDeliveryDateTime() {
+            const deliveryDate = document.querySelector('input[name="delivery_date"]');
+            const deliveryTime = document.querySelector('select[name="delivery_time"]');
+            const pickupItems = document.querySelectorAll('.pickup-item');
+            
+            // Clear previous error styling
+            if (deliveryDate) deliveryDate.classList.remove('error');
+            if (deliveryTime) deliveryTime.classList.remove('error');
+            
+            if (deliveryDate && deliveryDate.value && deliveryTime && deliveryTime.value && pickupItems.length > 0) {
+                const deliveryDateTime = new Date(`${deliveryDate.value}T${deliveryTime.value}`);
+                
+                let hasError = false;
+                pickupItems.forEach((pickup, index) => {
+                    const pickupDate = pickup.querySelector('input[name="pickup_date[]"]');
+                    const pickupTime = pickup.querySelector('select[name="pickup_time[]"]');
+                    
+                    if (pickupDate && pickupDate.value && pickupTime && pickupTime.value) {
+                        const pickupDateTime = new Date(`${pickupDate.value}T${pickupTime.value}`);
+                        
+                        if (deliveryDateTime < pickupDateTime) {
+                            if (deliveryDate) deliveryDate.classList.add('error');
+                            if (deliveryTime) deliveryTime.classList.add('error');
+                            hasError = true;
+                        }
+                    }
+                });
+                
+                if (hasError) {
+                    showErrorMessage('Delivery date/time cannot be before pickup date/time');
+                }
+            }
+        }
+
+        // Add new pickup function
+        function addNewPickup() {
+            console.log('DEBUG: addNewPickup function called');
+            const pickupsContainer = document.getElementById('pickups');
+            console.log('DEBUG: Pickups container found:', pickupsContainer);
+            const pickupCount = pickupsContainer.querySelectorAll('.pickup-item').length + 1;
+            console.log('DEBUG: New pickup count:', pickupCount);
+            console.log('DEBUG: Current pickup items count:', pickupsContainer.querySelectorAll('.pickup-item').length);
+            
+            const newPickupHTML = `
+                <div class="pickup-item">
+                    <h4>Pickup #${pickupCount}</h4>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" name="pickup_date[]" required value="${new Date().toISOString().split('T')[0]}">
+                    </div>
+                    <div class="form-group">
+                        <label>Latest Pickup Time</label>
+                        <select name="pickup_time[]">
+                            <option value="07:00">7:00 AM</option>
+                            <option value="07:30">7:30 AM</option>
+                            <option value="08:00">8:00 AM</option>
+                            <option value="08:30">8:30 AM</option>
+                            <option value="09:00">9:00 AM</option>
+                            <option value="09:30">9:30 AM</option>
+                            <option value="10:00">10:00 AM</option>
+                            <option value="10:30">10:30 AM</option>
+                            <option value="11:00" selected>11:00 AM</option>
+                            <option value="11:30">11:30 AM</option>
+                            <option value="12:00">12:00 PM</option>
+                            <option value="12:30">12:30 PM</option>
+                            <option value="13:00">1:00 PM</option>
+                            <option value="13:30">1:30 PM</option>
+                            <option value="14:00">2:00 PM</option>
+                            <option value="14:30">2:30 PM</option>
+                            <option value="15:00">3:00 PM</option>
+                            <option value="15:30">3:30 PM</option>
+                            <option value="16:00">4:00 PM</option>
+                            <option value="16:30">4:30 PM</option>
+                            <option value="17:00">5:00 PM</option>
+                            <option value="17:30">5:30 PM</option>
+                            <option value="18:00">6:00 PM</option>
+                            <option value="18:30">6:30 PM</option>
+                            <option value="19:00">7:00 PM</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Address Selection</label>
+                        <select class="pickup-address-select" name="pickup_address_type[]">
+                            <option value="">-- Select Address --</option>
+                            <option value="new">📍 New Address</option>
+                            <option disabled>────────────────────────────</option>
+                            <option value="existing" data-address="1 Whitmore Road, Units 21-24, Woodbridge, Ontario" data-postal="L4L 8G4" data-nickname="McKay Boiler Supplies - Woodbridge" data-city="Woodbridge" data-pinned="true">📌 McKay Boiler Supplies - Woodbridge - 1 Whitmore Road, Units 21-24, Woodbridge, Ontario, L4L 8G4</option>
+                            <option value="existing" data-address="5250 Satellite Dr, Unit 8, Mississauga, ON" data-postal="L4W 5G5" data-nickname="McKay Boiler Supplies - Mississauga" data-pinned="true">📌 McKay Boiler Supplies - Mississauga - 5250 Satellite Dr, Unit 8, Mississauga, ON L4W 5G5</option>
+                            <option value="existing" data-address="1185 Franklin Blvd, Unit 3, Cambridge, ON" data-city="Cambridge" data-unit="3" data-postal="N1R 7Y5" data-nickname="McKay Boiler Supplies - Cambridge" data-pinned="true">📌 McKay Boiler Supplies - Cambridge - 1185 Franklin Blvd, Unit 3, Cambridge, ON N1R 7Y5</option>
+                            <option value="existing" data-address="3091 Jarrow Ave, Mississauga, ON" data-postal="L4X 2C6" data-nickname="E J Walsh" data-pinned="true">📌 E J Walsh - 3091 Jarrow Ave, Mississauga, ON L4X 2C6</option>
+                            <option disabled>────────────────────────────</option>
+                        </select>
+                        <input type="hidden" name="pickup_address[]" class="pickup-address-hidden" value="">
+                    </div>
+
+                    <div class="pickup-address-fields" style="display: none;">
+                        <div class="form-group">
+                            <label>Contact Name</label>
+                            <input type="text" name="pickup_name[]" placeholder="Pickup contact name">
+                        </div>
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" name="pickup_nickname[]" placeholder="e.g., McKay Boiler Supplies, E J Walsh">
+                        </div>
+                        <div class="form-group half">
+                            <label>Street Number</label>
+                            <input type="text" name="pickup_street_number[]" placeholder="e.g., 123">
+                        </div>
+                        <div class="form-group half">
+                            <label>Street Name</label>
+                            <input type="text" name="pickup_street_name[]" placeholder="e.g., Main Street">
+                        </div>
+                        <div class="form-group half">
+                            <label>Unit Number (Optional)</label>
+                            <input type="text" name="pickup_unit[]" placeholder="e.g., Unit 5A">
+                        </div>
+                        <div class="form-group half">
+                            <label>City</label>
+                            <select name="pickup_city[]">
+                                <option value="">-- Select City --</option>
+                                <option value="Toronto">Toronto</option>
+                                <option value="Mississauga">Mississauga</option>
+                                <option value="Brampton">Brampton</option>
+                                <option value="Hamilton">Hamilton</option>
+                                <option value="London">London</option>
+                                <option value="Markham">Markham</option>
+                                <option value="Vaughan">Vaughan</option>
+                                <option value="Kitchener">Kitchener</option>
+                                <option value="Windsor">Windsor</option>
+                                <option value="Richmond Hill">Richmond Hill</option>
+                                <option value="Oakville">Oakville</option>
+                                <option value="Burlington">Burlington</option>
+                                <option value="Oshawa">Oshawa</option>
+                                <option value="Barrie">Barrie</option>
+                                <option value="St. Catharines">St. Catharines</option>
+                                <option value="Cambridge">Cambridge</option>
+                                <option value="Kingston">Kingston</option>
+                                <option value="Guelph">Guelph</option>
+                                <option value="Thunder Bay">Thunder Bay</option>
+                                <option value="Sudbury">Sudbury</option>
+                                <option value="Waterloo">Waterloo</option>
+                                <option value="Brantford">Brantford</option>
+                                <option value="Pickering">Pickering</option>
+                                <option value="Niagara Falls">Niagara Falls</option>
+                                <option value="Peterborough">Peterborough</option>
+                                <option value="Sarnia">Sarnia</option>
+                                <option value="Sault Ste. Marie">Sault Ste. Marie</option>
+                                <option value="Welland">Welland</option>
+                                <option value="North Bay">North Bay</option>
+                                <option value="Belleville">Belleville</option>
+                                <option value="Woodbridge">Woodbridge</option>
+                            </select>
+                        </div>
+                        <div class="form-group half">
+                            <label>Postal Code</label>
+                            <input type="text" name="pickup_postal_code[]" placeholder="e.g., L4X 2C6" pattern="[A-Za-z][0-9][A-Za-z] [0-9][A-Za-z][0-9]">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Note</label>
+                        <textarea name="pickup_note[]" rows="3" placeholder="Any additional notes..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Attachment (PO/SO/PS)</label>
+                        <div class="simple-attachment-container" id="simple_attachment_${pickupCount}">
+                            <input type="file" name="pickup_attachment_${pickupCount}[]" accept="image/*,.pdf,.doc,.docx" style="display:none;" id="file_input_${pickupCount}" />
+                            <div class="attachment-upload-area" id="upload_area_${pickupCount}">
+                                <div class="upload-content">
+                                    <div class="upload-icon">📄</div>
+                                    <div class="upload-text">
+                                        <p class="upload-title">No file selected</p>
+                                        <p class="upload-subtitle">Click to browse your computer</p>
+                                    </div>
+                                    <button type="button" class="browse-btn">
+                                        Browse Files
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="file-preview" id="file_preview_${pickupCount}" style="display:none;">
+                                <div class="preview-content">
+                                    <div class="file-icon">📎</div>
+                                    <div class="file-details">
+                                        <p class="file-name" id="file_name_${pickupCount}"></p>
+                                        <p class="file-size" id="file_size_${pickupCount}"></p>
+                                    </div>
+                                    <button type="button" class="remove-file-btn" onclick="removeFile(${pickupCount})">×</button>
+                                </div>
+                            </div>
+                        </div>
+                        <span class="help-text">Upload Purchase Order, Sales Order, or Packing Slip document (Images, PDF, Word docs accepted)</span>
+                    </div>
+                    <button type="button" class="remove-pickup" onclick="removePickup(this)">×</button>
+                </div>
+            `;
+            
+            console.log('DEBUG: About to insert HTML with pickupCount:', pickupCount);
+            console.log('DEBUG: Template preview (first 200 chars):', newPickupHTML.substring(0, 200));
+            pickupsContainer.insertAdjacentHTML('beforeend', newPickupHTML);
+            console.log('DEBUG: New pickup HTML inserted');
+            
+            // Set up the new pickup's address selection listener
+            // Try different methods to find the new pickup select
+            const newPickupSelect1 = pickupsContainer.querySelector('.pickup-address-select:last-of-type');
+            const newPickupSelect2 = pickupsContainer.querySelector(`.pickup-address-select[data-pickup-index="${pickupCount}"]`);
+            const newPickupSelect3 = pickupsContainer.querySelectorAll('.pickup-address-select')[pickupCount - 1];
+            
+            console.log('DEBUG: Method 1 - last-of-type:', newPickupSelect1);
+            console.log('DEBUG: Method 2 - data attribute:', newPickupSelect2);
+            console.log('DEBUG: Method 3 - array index:', newPickupSelect3);
+            console.log('DEBUG: Current pickup count:', pickupCount);
+            
+            // Use the array index method which should be most reliable
+            const newPickupSelect = newPickupSelect3;
+            console.log('DEBUG: Final pickup select found:', newPickupSelect);
+            console.log('DEBUG: New pickup select classes:', newPickupSelect ? newPickupSelect.className : 'null');
+            
+            // Debug: Check all pickup selects
+            const allPickupSelects = pickupsContainer.querySelectorAll('.pickup-address-select');
+            console.log('DEBUG: All pickup selects found:', allPickupSelects.length);
+            allPickupSelects.forEach((select, index) => {
+                console.log(`DEBUG: Pickup select ${index}:`, select, 'classes:', select.className);
+            });
+            
+            if (newPickupSelect) {
+                console.log('DEBUG: Skipping setupPickupAddressListener - using direct event listener instead');
+            } else {
+                console.log('DEBUG: ERROR - No pickup select found!');
+            }
+            
+            // Add a direct event listener to the new pickup select
+            if (newPickupSelect) {
+                console.log('DEBUG: About to add event listener to:', newPickupSelect);
+                console.log('DEBUG: Element tag name:', newPickupSelect.tagName);
+                console.log('DEBUG: Element is visible:', newPickupSelect.offsetParent !== null);
+                console.log('DEBUG: Element is disabled:', newPickupSelect.disabled);
+                
+                // Test if the element is clickable
+                newPickupSelect.addEventListener('click', function() {
+                    console.log('DEBUG: NEW PICKUP select was CLICKED!');
+                });
+                
+                // Also try adding to the parent container
+                const pickupItem = newPickupSelect.closest('.pickup-item');
+                if (pickupItem) {
+                    pickupItem.addEventListener('click', function(e) {
+                        console.log('DEBUG: NEW PICKUP container clicked, target:', e.target);
+                        console.log('DEBUG: NEW PICKUP container clicked, target classes:', e.target.className);
+                        if (e.target === newPickupSelect || newPickupSelect.contains(e.target)) {
+                            console.log('DEBUG: NEW PICKUP container was CLICKED!');
+                        }
+                    });
+                }
+                
+                // Add a global click listener to see what's being clicked
+                document.addEventListener('click', function(e) {
+                    if (e.target.closest('.pickup-item') === pickupItem) {
+                        console.log('DEBUG: GLOBAL CLICK on pickup item, target:', e.target);
+                        console.log('DEBUG: GLOBAL CLICK target classes:', e.target.className);
+                        console.log('DEBUG: GLOBAL CLICK target tag:', e.target.tagName);
+                    }
+                });
+                
+                newPickupSelect.addEventListener('change', function() {
+                    console.log('DEBUG: NEW PICKUP address select changed to:', this.value);
+                    console.log('DEBUG: NEW PICKUP select element:', this);
+                    
+                    const pickupItem = this.closest('.pickup-item');
+                    if (!pickupItem) {
+                        console.log('DEBUG: NEW PICKUP item not found!');
+                        return;
+                    }
+                    console.log('DEBUG: NEW PICKUP found pickup item:', pickupItem);
+                    
+                    const addressFields = pickupItem.querySelector('.pickup-address-fields');
+                    if (!addressFields) {
+                        console.log('DEBUG: NEW PICKUP address fields not found!');
+                        return;
+                    }
+                    console.log('DEBUG: NEW PICKUP found address fields:', addressFields);
+                    
+                    if (this.value === 'new') {
+                        // Show empty address fields for new address
+                        addressFields.style.display = 'block';
+                        console.log('DEBUG: NEW PICKUP showing address fields for new address');
+                        
+                        // Clear all fields
+                        const nameField = pickupItem.querySelector('input[name="pickup_name[]"]');
+                        const nicknameField = pickupItem.querySelector('input[name="pickup_nickname[]"]');
+                        const streetNumberField = pickupItem.querySelector('input[name="pickup_street_number[]"]');
+                        const streetNameField = pickupItem.querySelector('input[name="pickup_street_name[]"]');
+                        const unitField = pickupItem.querySelector('input[name="pickup_unit[]"]');
+                        const cityField = pickupItem.querySelector('select[name="pickup_city[]"]');
+                        const postalCodeField = pickupItem.querySelector('input[name="pickup_postal_code[]"]');
+                        
+                        if (nameField) nameField.value = '';
+                        if (nicknameField) nicknameField.value = '';
+                        if (streetNumberField) streetNumberField.value = '';
+                        if (streetNameField) streetNameField.value = '';
+                        if (unitField) unitField.value = '';
+                        if (cityField) cityField.value = '';
+                        if (postalCodeField) postalCodeField.value = '';
+                        
+                    } else if (this.value && this.value !== 'new') {
+                        // Show address fields pre-filled with selected address
+                        addressFields.style.display = 'block';
+                        console.log('DEBUG: NEW PICKUP showing address fields for existing address');
+                        
+                        // Pre-fill fields with selected address
+                        const selectedOption = this.options[this.selectedIndex];
+                        const fullAddress = selectedOption.dataset.address || '';
+                        const postalCode = selectedOption.dataset.postal || '';
+                        const nickname = selectedOption.dataset.nickname || '';
+                        const city = selectedOption.dataset.city || '';
+                        const unit = selectedOption.dataset.unit || '';
+                        
+                        console.log('DEBUG: NEW PICKUP selected option data:', {
+                            address: fullAddress,
+                            postal: postalCode,
+                            nickname: nickname,
+                            city: city,
+                            unit: unit
+                        });
+                        
+                        // Set the hidden pickup_address field
+                        const hiddenAddressField = pickupItem.querySelector('input[name="pickup_address[]"]');
+                        if (hiddenAddressField) {
+                            hiddenAddressField.value = fullAddress;
+                            console.log('DEBUG: NEW PICKUP set hidden address to:', fullAddress);
+                        }
+                        
+                        // Parse and fill individual fields
+                        const addressParts = parseAddress(fullAddress);
+                        
+                        const nameField = pickupItem.querySelector('input[name="pickup_name[]"]');
+                        const nicknameField = pickupItem.querySelector('input[name="pickup_nickname[]"]');
+                        const streetNumberField = pickupItem.querySelector('input[name="pickup_street_number[]"]');
+                        const streetNameField = pickupItem.querySelector('input[name="pickup_street_name[]"]');
+                        const unitField = pickupItem.querySelector('input[name="pickup_unit[]"]');
+                        const cityField = pickupItem.querySelector('select[name="pickup_city[]"]');
+                        const postalCodeField = pickupItem.querySelector('input[name="pickup_postal_code[]"]');
+                        
+                        if (nameField) nameField.value = '';
+                        if (nicknameField) nicknameField.value = nickname || '';
+                        if (streetNumberField) streetNumberField.value = addressParts.streetNumber || '';
+                        if (streetNameField) streetNameField.value = addressParts.streetName || '';
+                        if (unitField) unitField.value = unit || addressParts.unit || '';
+                        if (cityField) cityField.value = city || addressParts.city || '';
+                        if (postalCodeField) postalCodeField.value = postalCode || '';
+                        
+                        console.log('DEBUG: NEW PICKUP filled individual fields');
+                    } else {
+                        // Hide fields when nothing selected
+                        addressFields.style.display = 'none';
+                        console.log('DEBUG: NEW PICKUP hiding address fields');
+                    }
+                });
+                console.log('DEBUG: NEW PICKUP event listener added successfully');
+            }
+            
+            // Load frequent addresses for the new pickup
+            loadFrequentPickupAddressesForSelect(newPickupSelect);
+            
+            // Set today's date
+            const newDateInput = pickupsContainer.querySelector('input[type="date"]:last-of-type');
+            newDateInput.value = new Date().toISOString().split('T')[0];
+
+            // Initialize attachment system for the new pickup
+            setupSimpleFileHandling(pickupCount);
+            
+            // Debug: Check the file input fieldname - use ID selector instead of :last-of-type
+            const newFileInput = document.getElementById(`file_input_${pickupCount}`);
+            if (newFileInput) {
+                console.log(`DEBUG: New pickup ${pickupCount} file input name:`, newFileInput.name);
+                console.log(`DEBUG: New pickup ${pickupCount} file input id:`, newFileInput.id);
+            } else {
+                console.log(`DEBUG: Could not find file input with id: file_input_${pickupCount}`);
+            }
+            
+            // Debug: Check all file inputs
+            const allFileInputs = pickupsContainer.querySelectorAll('input[type="file"]');
+            console.log(`DEBUG: All file inputs found:`, allFileInputs.length);
+            allFileInputs.forEach((input, index) => {
+                console.log(`DEBUG: File input ${index}: name="${input.name}", id="${input.id}"`);
+            });
+
+            // Add attachment button removed as per requirements (single attachment only)
+        }
+      </script>
+</body>
+</html>

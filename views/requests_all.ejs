@@ -1,0 +1,2011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Requests</title>
+    <link rel="stylesheet" href="/public/css/styles.css">
+</head>
+<body>
+    <header style="background: white; padding: 20px; border-bottom: 1px solid #e1e5e9; display: flex; justify-content: space-between; align-items: center;">
+        <a href="/dashboard" style="background: #6c757d; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.3s ease;">← Back</a>
+        <form action="/logout" method="post" style="display: inline;">
+            <button type="submit" style="background: #dc3545; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">Logout</button>
+                </form>
+    </header>
+
+    <main>
+        <section class="card">
+            <h2>All Requests</h2>
+            <% if (requests.length === 0) { %>
+                <p>No requests yet.</p>
+            <% } else { %>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Created By</th>
+                            <th>Pickups</th>
+                            <th>Delivery</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% requests.forEach(r => { %>
+                            <tr>
+                                <td data-label="Created By"><%= r.user_name %></td>
+                                <td data-label="Pickups">
+                                    <div class="pickup-status">
+                                        <% if (r.pickups && r.pickups.length > 0) { %>
+                                            <% r.pickups.forEach((p, index) => { %>
+                                            <div class="pickup-item <%= p.completed ? 'completed' : '' %>">
+                                                <span class="pickup-number"><%= index + 1 %></span>
+                                                <span class="pickup-address"><%= p.address || p.pickup_address %></span>
+                                                <% if (p.attachment_path || p.fileId) { %>
+                                                    <div class="attachment-actions">
+                                                        <button class="button small view-btn" data-file-id="<%= p.attachment_path || p.fileId %>" data-file-name="<%= p.attachment_name || p.name || 'attachment' %>" title="View PO/PS/SO attachment">👁️ View</button>
+                                                        <button class="button small download-btn" data-file-id="<%= p.attachment_path || p.fileId %>" data-file-name="<%= p.attachment_name || p.name || 'attachment' %>" title="Download PO/PS/SO attachment">📥 Download</button>
+                                                    </div>
+                                                <% } %>
+                                                <% if (p.completed) { %>
+                                                    <span class="completed-badge">✓ Completed</span>
+                                                <% } else if (me.role === 'driver' && r.status === 'ACTIVE') { %>
+                                                    <button onclick="markPickupComplete('<%= p.id %>')" class="pickup-complete-btn" data-pickup-id="<%= p.id %>">
+                                                        Mark Complete
+                                                    </button>
+                                                <% } %>
+                                            </div>
+                                            <% }); %>
+                                        <% } else { %>
+                                            <div style="color: red; font-size: 12px;">No pickups found for this request</div>
+                                        <% } %>
+                                    </div>
+                                </td>
+                                <td data-label="Delivery">
+                                    <div class="delivery-item">
+                                        <div class="delivery-address"><%= Array.isArray(r.delivery_address) ? r.delivery_address[0] : r.delivery_address %></div>
+                                        <div class="delivery-date"><%= r.delivery_date %></div>
+                                        <% if (r.deliveryAttachments && r.deliveryAttachments.length > 0) { %>
+                                            <div class="attachment-actions">
+                                                <% r.deliveryAttachments.forEach((attachment, index) => { %>
+                                                    <div class="attachment-item">
+                                                        <span class="attachment-name"><%= attachment.attachment_name %></span>
+                                                        <button class="button small view-btn" data-file-id="<%= attachment.attachment_path %>" data-file-name="<%= attachment.attachment_name %>" title="View delivery attachment">👁️ View</button>
+                                                        <button class="button small download-btn" data-file-id="<%= attachment.attachment_path %>" data-file-name="<%= attachment.attachment_name %>" title="Download delivery attachment">📥 Download</button>
+                                                    </div>
+                                                <% }); %>
+                                            </div>
+                                        <% } %>
+                                        <% if (me.role === 'driver' && r.status === 'ACTIVE' && !r.delivery_completed) { %>
+                                            <button onclick="markDeliveryComplete('<%= r.id || r._id %>')" class="button small delivery-complete-btn" data-request-id="<%= r.id || r._id %>">
+                                                ✓ Mark Delivery Complete
+                                            </button>
+                                        <% } else if (r.delivery_completed) { %>
+                                            <span class="delivery-completed-badge">✓ Delivery Completed</span>
+                                        <% } %>
+                                    </div>
+                                </td>
+                                <td data-label="Status">
+                                    <span class="status <%= r.status.toLowerCase() %>"><%= r.status %></span>
+                                </td>
+                                <td data-label="Actions">
+                                    <div class="action-buttons">
+                                        <% if (me.role === 'admin') { %>
+                                            <!-- Admin: Delete and Cancel buttons for all requests -->
+                                        <button onclick="deleteRequest('<%= r.id || r._id %>')" class="button danger delete-btn" data-request-id="<%= r.id || r._id %>">
+                                            🗑️ Delete
+                                        </button>
+                                            <% if (r.status === 'ACTIVE') { %>
+                                                <button onclick="cancelRequest('<%= r.id || r._id %>')" class="button warning cancel-btn" data-request-id="<%= r.id || r._id %>">
+                                                    ⏹️ Cancel
+                                                </button>
+                                            <% } %>
+                                        <% } else if (me.role === 'manager') { %>
+                                            <!-- Manager: Cancel button for all requests -->
+                                            <% if (r.status === 'ACTIVE') { %>
+                                                <button onclick="cancelRequest('<%= r.id || r._id %>')" class="button warning cancel-btn" data-request-id="<%= r.id || r._id %>">
+                                                    ⏹️ Cancel
+                                                </button>
+                                            <% } %>
+                                        <% } else if ((me.role === 'creator' || me.role === 'user') && String(r.user_id) == String(me.id)) { %>
+                                            <!-- Creator/User: Cancel button only for own requests -->
+                                            <% if (r.status === 'ACTIVE') { %>
+                                                <button onclick="cancelRequest('<%= r.id || r._id %>')" class="button warning cancel-btn" data-request-id="<%= r.id || r._id %>">
+                                                    ⏹️ Cancel
+                                                </button>
+                                            <% } %>
+                                        <% } %>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            <% } %>
+        </section>
+    </main>
+
+    <style>
+        body {
+            background: white;
+        }
+        
+        /* Header Button Hover Effects */
+        header a:hover {
+            background: #5a6268 !important;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+        }
+        
+        header button:hover {
+            background: #c82333 !important;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+        }
+        
+        /* Table Header Styling */
+        .table thead th {
+            background: #333 !important;
+            color: white !important;
+            font-weight: 600 !important;
+        }
+        
+        /* Navigation Button Styling */
+        .back-btn {
+            background: #6c757d !important;
+            color: white !important;
+            border: 2px solid #6c757d !important;
+            padding: 10px 20px !important;
+            border-radius: 8px !important;
+            text-decoration: none !important;
+            font-weight: 600 !important;
+            transition: all 0.3s ease !important;
+            margin-right: 10px !important;
+        }
+
+        .back-btn:hover {
+            background: #5a6268 !important;
+            border-color: #5a6268 !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3) !important;
+        }
+
+        .logout-btn {
+            background: #dc3545 !important;
+            color: white !important;
+            border: 2px solid #dc3545 !important;
+            padding: 10px 20px !important;
+            border-radius: 8px !important;
+            font-weight: 600 !important;
+            transition: all 0.3s ease !important;
+            cursor: pointer !important;
+        }
+
+        .logout-btn:hover {
+            background: #c82333 !important;
+            border-color: #c82333 !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3) !important;
+        }
+
+        /* Delivery Complete Button Styling */
+        .delivery-complete-btn {
+            background: #f8f9fa !important;
+            color: #6c757d !important;
+            border: 2px solid #dee2e6 !important;
+            transition: all 0.3s ease;
+            margin-top: 8px;
+            padding: 6px 12px;
+            font-size: 0.85em;
+        }
+
+        .delivery-complete-btn:hover {
+            background: #e9ecef !important;
+            border-color: #adb5bd !important;
+            transform: translateY(-1px);
+        }
+
+        .delivery-complete-btn.completed {
+            background: #28a745 !important;
+            color: white !important;
+            border-color: #28a745 !important;
+        }
+
+        .delivery-completed-badge {
+            background: #28a745;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: 500;
+            margin-top: 8px;
+            display: inline-block;
+        }
+
+        .completed-badge {
+            background: #28a745;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: 500;
+        }
+
+        .delete-btn {
+            background: #dc3545 !important;
+            color: white !important;
+            border: 2px solid #dc3545 !important;
+            transition: all 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            background: #c82333 !important;
+            border-color: #bd2130 !important;
+            transform: translateY(-1px);
+        }
+
+        .cancel-btn {
+            background: #ffc107 !important;
+            color: #212529 !important;
+            border: 2px solid #ffc107 !important;
+            transition: all 0.3s ease;
+        }
+
+        .cancel-btn:hover {
+            background: #e0a800 !important;
+            border-color: #d39e00 !important;
+            transform: translateY(-1px);
+        }
+
+        /* Status styling */
+        .status.canceled {
+            background: #ffc107 !important;
+            color: #212529 !important;
+            font-weight: 600;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .pickup-item, .delivery-item {
+            margin-bottom: 8px;
+            padding: 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            background: #f8f9fa;
+        }
+
+        .pickup-item.completed {
+            background: #d4edda;
+            border-color: #c3e6cb;
+        }
+
+        .pickup-address {
+            font-weight: 600;
+            color: #333;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .pickup-number {
+            background: #333;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        .request-attachment {
+            margin-bottom: 10px;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            border-left: 3px solid #007bff;
+        }
+
+        .attachment-label {
+            font-weight: 600;
+            color: #495057;
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.85em;
+        }
+
+        .attachment-actions {
+            margin-top: 8px;
+            display: flex;
+            gap: 6px;
+        }
+
+        .attachment-actions .button {
+            font-size: 0.8em;
+            padding: 4px 8px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .attachment-actions .button:hover {
+            background: #555;
+            transform: translateY(-1px);
+        }
+
+        .attachment-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 4px 0;
+            padding: 6px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+        }
+
+        .attachment-item .attachment-name {
+            flex: 1;
+            font-size: 0.85em;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .pickup-complete-btn {
+            background: #f8f9fa;
+            color: #333;
+            border: 1px solid #dee2e6;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8em;
+            transition: all 0.3s ease;
+        }
+
+        .pickup-complete-btn:hover {
+            background: #e9ecef;
+            border-color: #adb5bd;
+        }
+
+        /* Delivery Modal Styles */
+        .delivery-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .delivery-modal {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow: hidden;
+        }
+
+        .delivery-modal-header {
+            background: white;
+            padding: 20px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .delivery-modal-header h3 {
+            margin: 0;
+            color: #333;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .delivery-modal-body {
+            padding: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .delivery-modal-body p {
+            margin: 0;
+            color: #555;
+            font-size: 1rem;
+        }
+
+        .delivery-modal-footer {
+            background: white;
+            padding: 20px;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .modal-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .modal-btn-cancel {
+            background: #6c757d;
+            color: white;
+        }
+
+        .modal-btn-cancel:hover {
+            background: #5a6268;
+            transform: translateY(-1px);
+        }
+
+        .modal-btn-confirm {
+            background: #28a745;
+            color: white;
+        }
+
+        .modal-btn-confirm:hover {
+            background: #218838;
+            transform: translateY(-1px);
+        }
+
+        .modal-btn-camera {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .modal-btn-camera:hover {
+            background: #138496;
+            transform: translateY(-1px);
+        }
+
+        .modal-btn-files {
+            background: #6f42c1;
+            color: white;
+        }
+
+        .modal-btn-files:hover {
+            background: #5a32a3;
+            transform: translateY(-1px);
+        }
+
+        .modal-btn-submit {
+            background: #007bff;
+            color: white;
+        }
+
+        .modal-btn-submit:hover {
+            background: #0056b3;
+            transform: translateY(-1px);
+        }
+
+        .attachment-modal {
+            max-width: 600px;
+        }
+
+        .attachment-list {
+            min-height: 100px;
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            background: #f8f9fa;
+        }
+
+        .no-attachments {
+            text-align: center;
+            color: #6c757d;
+            font-style: italic;
+            margin: 20px 0;
+        }
+
+        .attachment-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 6px;
+            border: 1px solid #dee2e6;
+        }
+
+        .attachment-name {
+            color: #333;
+            font-weight: 500;
+            flex: 1;
+        }
+
+        .remove-attachment {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            font-size: 16px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .remove-attachment:hover {
+            background: #c82333;
+        }
+
+        .success-modal .delivery-modal-header {
+            background: #d4edda;
+            border-bottom-color: #c3e6cb;
+        }
+
+        .success-modal .delivery-modal-header h3 {
+            color: #155724;
+        }
+
+        .error-modal .delivery-modal-header {
+            background: white;
+            border-bottom-color: #dc3545;
+        }
+
+        .error-modal .delivery-modal-header h3 {
+            color: #721c24;
+        }
+
+        /* Delivery Completion Modal Styles */
+        .delivery-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .modal-btn-attachment {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        .modal-btn-attachment:hover {
+            background: #0056b3;
+        }
+
+        .modal-btn-skip {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        .modal-btn-skip:hover {
+            background: #545b62;
+        }
+
+        .modal-btn-done {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        .modal-btn-done:hover {
+            background: #1e7e34;
+        }
+
+        /* Attachment Modal Styles */
+        .attachment-modal {
+            max-width: 600px;
+        }
+
+        .attachment-list {
+            min-height: 100px;
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            background: #f8f9fa;
+        }
+
+        .no-attachments {
+            color: #6c757d;
+            font-style: italic;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .attachment-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .attachment-name {
+            flex: 1;
+            color: #333;
+            font-size: 0.9rem;
+        }
+
+        .remove-attachment-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background-color 0.2s;
+        }
+
+        .remove-attachment-btn:hover {
+            background: #c82333;
+        }
+
+        .file-input-container {
+            text-align: center;
+        }
+
+        .modal-btn-files {
+            background: #17a2b8;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+        }
+
+        .modal-btn-files:hover {
+            background: #138496;
+        }
+
+        .modal-btn-submit {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+        }
+
+        .modal-btn-submit:hover {
+            background: #1e7e34;
+        }
+
+        /* Mobile Responsive Styles */
+        @media (max-width: 992px) {
+            main {
+                padding: 20px 15px;
+                margin: 15px auto;
+            }
+
+            .card {
+                padding: 20px 15px;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+
+            /* Make table scrollable on tablets */
+            .table-wrapper {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .table th, .table td {
+                font-size: 0.85rem;
+                padding: 12px 10px;
+            }
+
+            .pickup-item, .delivery-item {
+                padding: 10px;
+                font-size: 0.85rem;
+            }
+
+            .button.small {
+                font-size: 0.75rem;
+                padding: 3px 6px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            /* Header Responsive */
+            header {
+                flex-direction: column;
+                align-items: stretch !important;
+                gap: 10px;
+                padding: 15px !important;
+            }
+
+            header a, header button {
+                width: 100%;
+                text-align: center;
+                margin: 0 !important;
+            }
+
+            main {
+                padding: 15px 10px;
+                margin: 10px auto;
+            }
+
+            .card {
+                padding: 15px 10px;
+                border-radius: 12px;
+            }
+
+            h2 {
+                font-size: 1.3rem;
+                margin-bottom: 15px;
+            }
+
+            /* Convert table to card layout on mobile */
+            .table {
+                border: 0;
+                border-radius: 0;
+            }
+
+            .table thead {
+                display: none;
+            }
+
+            .table tbody tr {
+                display: block;
+                margin-bottom: 20px;
+                border: 2px solid #dee2e6;
+                border-radius: 12px;
+                padding: 15px;
+                background: white;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            }
+
+            .table tbody tr:hover {
+                transform: none;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            }
+
+            .table td {
+                display: block;
+                border: none;
+                padding: 10px 0;
+                text-align: left;
+            }
+
+            .table td::before {
+                content: attr(data-label);
+                font-weight: 700;
+                display: block;
+                margin-bottom: 6px;
+                color: #333;
+                font-size: 0.85rem;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+            }
+
+            .table td:not(:last-child) {
+                border-bottom: 1px solid #f1f5f9;
+                padding-bottom: 12px;
+                margin-bottom: 12px;
+            }
+
+            /* Pickup and Delivery Items */
+            .pickup-item, .delivery-item {
+                padding: 12px;
+                margin-bottom: 10px;
+            }
+
+            .pickup-status {
+                max-width: 100%;
+            }
+
+            .attachment-actions {
+                flex-wrap: wrap;
+                justify-content: flex-start;
+            }
+
+            .attachment-actions .button {
+                flex: 1;
+                min-width: 80px;
+                justify-content: center;
+                font-size: 0.75rem;
+                padding: 6px 8px;
+            }
+
+            .attachment-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+
+            .attachment-item .attachment-name {
+                width: 100%;
+                word-break: break-word;
+            }
+
+            .attachment-item .button {
+                width: 100%;
+                justify-content: center;
+            }
+
+            /* Action Buttons */
+            .action-buttons {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .action-buttons .button {
+                flex: 1;
+                min-width: 100px;
+                justify-content: center;
+                font-size: 0.85rem;
+                padding: 10px 12px;
+            }
+
+            /* Pickup Complete Button */
+            .pickup-complete-btn {
+                width: 100%;
+                margin-top: 8px;
+                padding: 8px;
+                font-size: 0.85rem;
+                text-align: center;
+            }
+
+            /* Delivery Complete Button */
+            .delivery-complete-btn {
+                width: 100%;
+                padding: 10px !important;
+                font-size: 0.9rem !important;
+                text-align: center;
+            }
+
+            /* Status Badges */
+            .status {
+                font-size: 0.8rem;
+                padding: 6px 12px;
+                display: inline-block;
+            }
+
+            .completed-badge, .delivery-completed-badge {
+                display: block;
+                text-align: center;
+                margin-top: 8px;
+                padding: 8px;
+                font-size: 0.85rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header {
+                padding: 12px !important;
+            }
+
+            header a, header button {
+                padding: 10px 15px !important;
+                font-size: 0.9rem !important;
+            }
+
+            main {
+                padding: 10px 8px;
+                margin: 8px auto;
+            }
+
+            .card {
+                padding: 12px 8px;
+            }
+
+            h2 {
+                font-size: 1.2rem;
+            }
+
+            .table tbody tr {
+                padding: 12px;
+                margin-bottom: 15px;
+            }
+
+            .pickup-item, .delivery-item {
+                padding: 10px;
+                font-size: 0.8rem;
+            }
+
+            .pickup-number {
+                font-size: 0.7rem;
+                padding: 2px 6px;
+            }
+
+            .pickup-address {
+                font-size: 0.8rem;
+            }
+
+            .button.small {
+                font-size: 0.7rem;
+                padding: 4px 6px;
+            }
+
+            .action-buttons .button {
+                padding: 8px 10px;
+                font-size: 0.8rem;
+            }
+
+            /* Modal Adjustments */
+            .delivery-modal {
+                width: 95%;
+                max-height: 85vh;
+            }
+
+            .delivery-modal-header, .delivery-modal-body, .delivery-modal-footer {
+                padding: 15px;
+            }
+
+            .modal-btn {
+                padding: 10px 15px;
+                font-size: 0.85rem;
+                width: 100%;
+            }
+
+            .delivery-modal-footer {
+                flex-direction: column;
+            }
+
+            .attachment-item {
+                padding: 8px;
+            }
+        }
+    </style>
+
+    <script>
+        // View attachment function
+        window.viewAttachment = function(fileId, fileName) {
+            if (!fileId) {
+                alert('No attachment available');
+                return;
+            }
+            
+            // Open attachment in new tab using GridFS endpoint
+            window.open('/api/files/' + fileId, '_blank');
+        }
+
+        // Download attachment function
+        window.downloadAttachment = function(fileId, fileName) {
+            if (!fileId) {
+                alert('No attachment available');
+                return;
+            }
+            
+            // Create a temporary link to download the file using GridFS endpoint
+            const link = document.createElement('a');
+            link.href = '/api/files/' + fileId;
+            link.download = fileName || 'attachment';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Add event listeners for view and download buttons
+        document.addEventListener('DOMContentLoaded', function() {
+            // View buttons
+            document.querySelectorAll('.view-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const fileId = this.getAttribute('data-file-id');
+                    const fileName = this.getAttribute('data-file-name');
+                    viewAttachment(fileId, fileName);
+                });
+            });
+
+            // Download buttons
+            document.querySelectorAll('.download-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const fileId = this.getAttribute('data-file-id');
+                    const fileName = this.getAttribute('data-file-name');
+                    downloadAttachment(fileId, fileName);
+                });
+            });
+        });
+
+        window.markDeliveryComplete = async function(requestId) {
+            console.log('DEBUG: markDeliveryComplete called with requestId:', requestId, 'type:', typeof requestId);
+            const button = document.querySelector('.delivery-complete-btn[data-request-id="' + requestId + '"]');
+            console.log('DEBUG: Found delivery button:', button);
+            if (!button) {
+                console.log('DEBUG: No delivery button found for requestId:', requestId);
+                return;
+            }
+
+            // Show first confirmation modal
+            const firstConfirmed = await showDeliveryConfirmationModal();
+            if (!firstConfirmed) {
+                return; // User clicked Cancel, do nothing
+            }
+
+            // Show attachment options modal
+            const attachments = await showAttachmentOptionsModal();
+            
+            // Process the delivery completion
+            const originalText = button.innerHTML;
+            button.innerHTML = '⏳ Processing...';
+            button.disabled = true;
+
+            try {
+                const formData = new FormData();
+                
+                // Add all attachments
+                attachments.forEach((file, index) => {
+                    formData.append('delivery_attachments', file);
+                });
+
+                const response = await fetch('/request/' + requestId + '/delivery-complete', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    button.classList.add('completed');
+                    button.innerHTML = '✓ Delivery Completed';
+
+                    setTimeout(() => {
+                        button.outerHTML = '<span class="delivery-completed-badge">✓ Delivery Completed</span>';
+                    }, 1000);
+
+                    if (attachments.length > 0) {
+                        showSuccessModal(`Delivery completed with ${attachments.length} attachment(s)!`);
+                    } else {
+                        showSuccessModal('Delivery completed!');
+                    }
+                } else {
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                    showErrorModal('Error: ' + result.message);
+                }
+            } catch (error) {
+                button.innerHTML = originalText;
+                button.disabled = false;
+                showErrorModal('Error marking delivery as complete: ' + error.message);
+            }
+        }
+
+        // First confirmation modal
+        function showDeliveryConfirmationModal() {
+            return new Promise((resolve) => {
+                const modal = document.createElement('div');
+                modal.className = 'delivery-modal-overlay';
+                modal.innerHTML = `
+                    <div class="delivery-modal">
+                        <div class="delivery-modal-header">
+                            <h3>📦 Delivery Confirmation</h3>
+                        </div>
+                        <div class="delivery-modal-body">
+                            <p>Did you deliver the part/parts?</p>
+                        </div>
+                        <div class="delivery-modal-footer">
+                            <button class="modal-btn modal-btn-cancel" onclick="closeModal(false)">Cancel</button>
+                            <button class="modal-btn modal-btn-confirm" onclick="closeModal(true)">Yes, Delivered</button>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(modal);
+                
+                window.closeModal = (result) => {
+                    document.body.removeChild(modal);
+                    delete window.closeModal;
+                    resolve(result);
+                };
+            });
+        }
+
+        // Attachment options modal
+        function showAttachmentOptionsModal() {
+            return new Promise((resolve) => {
+                const attachments = [];
+                let isSubmitting = false;
+                
+                const modal = document.createElement('div');
+                modal.className = 'delivery-modal-overlay';
+                modal.innerHTML = `
+                    <div class="delivery-modal attachment-modal">
+                        <div class="delivery-modal-header">
+                            <h3>📎 Add Attachments</h3>
+                        </div>
+                        <div class="delivery-modal-body">
+                            <div class="attachment-list" id="attachmentList">
+                                <p class="no-attachments">No attachments added yet</p>
+                            </div>
+                        </div>
+                        <div class="delivery-modal-footer">
+                            <button class="modal-btn modal-btn-camera" onclick="addCameraAttachment()">📷 Use Camera</button>
+                            <button class="modal-btn modal-btn-files" onclick="addFileAttachment()">📁 Use Files</button>
+                            <button class="modal-btn modal-btn-cancel" onclick="cancelAttachmentModal()">Cancel</button>
+                            <button class="modal-btn modal-btn-submit" onclick="submitAttachmentModal()">Submit</button>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(modal);
+                
+                window.addCameraAttachment = async () => {
+                    const cameraInput = document.createElement('input');
+                    cameraInput.type = 'file';
+                    cameraInput.accept = 'image/*';
+                    cameraInput.capture = 'environment';
+                    cameraInput.style.display = 'none';
+                    document.body.appendChild(cameraInput);
+
+                    const fileSelected = await new Promise((resolve) => {
+                        cameraInput.addEventListener('change', (e) => {
+                            if (e.target.files && e.target.files[0]) {
+                                attachments.push(e.target.files[0]);
+                                updateAttachmentList();
+                                resolve(true);
+                            } else {
+                                resolve(false);
+                            }
+                        });
+                        cameraInput.click();
+                    });
+
+                    document.body.removeChild(cameraInput);
+                };
+                
+                window.addFileAttachment = async () => {
+                    const fileInput = document.createElement('input');
+                    fileInput.type = 'file';
+                    fileInput.accept = 'image/*,.pdf,.doc,.docx';
+                    fileInput.multiple = false;
+                    fileInput.style.display = 'none';
+                    document.body.appendChild(fileInput);
+
+                    const fileSelected = await new Promise((resolve) => {
+                        fileInput.addEventListener('change', (e) => {
+                            if (e.target.files && e.target.files[0]) {
+                                attachments.push(e.target.files[0]);
+                                updateAttachmentList();
+                                resolve(true);
+                            } else {
+                                resolve(false);
+                            }
+                        });
+                        fileInput.click();
+                    });
+
+                    document.body.removeChild(fileInput);
+                };
+                
+                window.cancelAttachmentModal = () => {
+                    document.body.removeChild(modal);
+                    cleanupAttachmentModal();
+                    resolve([]);
+                };
+                
+                window.submitAttachmentModal = () => {
+                    if (isSubmitting) return;
+                    isSubmitting = true;
+                    document.body.removeChild(modal);
+                    cleanupAttachmentModal();
+                    resolve(attachments);
+                };
+                
+                function updateAttachmentList() {
+                    const list = document.getElementById('attachmentList');
+                    if (attachments.length === 0) {
+                        list.innerHTML = '<p class="no-attachments">No attachments added yet</p>';
+                    } else {
+                        list.innerHTML = attachments.map((file, index) => `
+                            <div class="attachment-item">
+                                <span class="attachment-name">${file.name}</span>
+                                <button class="remove-attachment" onclick="removeAttachment(${index})">×</button>
+                            </div>
+                        `).join('');
+                    }
+                }
+                
+                window.removeAttachment = (index) => {
+                    attachments.splice(index, 1);
+                    updateAttachmentList();
+                };
+                
+                function cleanupAttachmentModal() {
+                    delete window.addCameraAttachment;
+                    delete window.addFileAttachment;
+                    delete window.cancelAttachmentModal;
+                    delete window.submitAttachmentModal;
+                    delete window.removeAttachment;
+                }
+            });
+        }
+
+        // Success modal
+        function showSuccessModal(message) {
+            const modal = document.createElement('div');
+            modal.className = 'delivery-modal-overlay';
+            modal.innerHTML = `
+                <div class="delivery-modal success-modal">
+                    <div class="delivery-modal-header">
+                        <h3>✅ Success</h3>
+                    </div>
+                    <div class="delivery-modal-body">
+                        <p>${message}</p>
+                    </div>
+                    <div class="delivery-modal-footer">
+                        <button class="modal-btn modal-btn-confirm" onclick="closeSuccessModal()">OK</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            window.closeSuccessModal = () => {
+                document.body.removeChild(modal);
+                delete window.closeSuccessModal;
+            };
+        }
+
+        // Error modal
+        function showErrorModal(message) {
+            const modal = document.createElement('div');
+            modal.className = 'delivery-modal-overlay';
+            modal.innerHTML = `
+                <div class="delivery-modal error-modal">
+                    <div class="delivery-modal-header">
+                        <h3>❌ Error</h3>
+                    </div>
+                    <div class="delivery-modal-body">
+                        <p>${message}</p>
+                    </div>
+                    <div class="delivery-modal-footer">
+                        <button class="modal-btn modal-btn-confirm" onclick="closeErrorModal()">OK</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            window.closeErrorModal = () => {
+                document.body.removeChild(modal);
+                delete window.closeErrorModal;
+            };
+        }
+
+        // Pickup confirmation modal
+        function showPickupConfirmationModal() {
+            return new Promise((resolve) => {
+                const modal = document.createElement('div');
+                modal.className = 'delivery-modal-overlay';
+                modal.innerHTML = `
+                    <div class="delivery-modal">
+                        <div class="delivery-modal-header">
+                            <h3>📦 Pickup Confirmation</h3>
+                        </div>
+                        <div class="delivery-modal-body">
+                            <p>Did you pick up the part/parts?</p>
+                        </div>
+                        <div class="delivery-modal-footer">
+                            <button class="modal-btn modal-btn-cancel" onclick="closePickupModal(false)">Cancel</button>
+                            <button class="modal-btn modal-btn-confirm" onclick="closePickupModal(true)">OK</button>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(modal);
+                
+                window.closePickupModal = (result) => {
+                    document.body.removeChild(modal);
+                    delete window.closePickupModal;
+                    resolve(result);
+                };
+            });
+        }
+
+        // Pickup success modal
+        function showPickupSuccessModal() {
+            const modal = document.createElement('div');
+            modal.className = 'delivery-modal-overlay';
+            modal.innerHTML = `
+                <div class="delivery-modal success-modal">
+                    <div class="delivery-modal-header">
+                        <h3>✅ Pickup Completed</h3>
+                    </div>
+                    <div class="delivery-modal-body">
+                        <p>Pickup completed successfully!</p>
+                    </div>
+                    <div class="delivery-modal-footer">
+                        <button class="modal-btn modal-btn-confirm" onclick="closePickupSuccessModal()">OK</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            window.closePickupSuccessModal = () => {
+                document.body.removeChild(modal);
+                delete window.closePickupSuccessModal;
+                // Refresh the page to show updated status
+                location.reload();
+            };
+        }
+
+        // Pickup error modal
+        function showPickupErrorModal(message) {
+            const modal = document.createElement('div');
+            modal.className = 'delivery-modal-overlay';
+            modal.innerHTML = `
+                <div class="delivery-modal error-modal">
+                    <div class="delivery-modal-header">
+                        <h3>❌ Error</h3>
+                    </div>
+                    <div class="delivery-modal-body">
+                        <p>${message}</p>
+                    </div>
+                    <div class="delivery-modal-footer">
+                        <button class="modal-btn modal-btn-confirm" onclick="closePickupErrorModal()">OK</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            window.closePickupErrorModal = () => {
+                document.body.removeChild(modal);
+                delete window.closePickupErrorModal;
+            };
+        }
+
+        // Delivery completion modal
+        function showDeliveryCompletionModal(requestId) {
+            const modal = document.createElement('div');
+            modal.className = 'delivery-modal-overlay';
+            modal.innerHTML = `
+                <div class="delivery-modal">
+                    <div class="delivery-modal-header">
+                        <h3>🚚 Delivery Completion</h3>
+                    </div>
+                    <div class="delivery-modal-body">
+                        <p>How would you like to complete this delivery?</p>
+                        <div class="delivery-options">
+                            <button class="modal-btn modal-btn-attachment" onclick="addDeliveryAttachment('${requestId}')">
+                                📎 Add Delivery Attachment
+                            </button>
+                            <button class="modal-btn modal-btn-skip" onclick="skipDeliveryAttachment('${requestId}')">
+                                ⏭️ Skip Attachment
+                            </button>
+                            <button class="modal-btn modal-btn-done" onclick="completeDelivery('${requestId}')">
+                                ✅ Done
+                            </button>
+                        </div>
+                    </div>
+                    <div class="delivery-modal-footer">
+                        <button class="modal-btn modal-btn-cancel" onclick="closeDeliveryCompletionModal()">Cancel</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            window.closeDeliveryCompletionModal = () => {
+                document.body.removeChild(modal);
+                delete window.closeDeliveryCompletionModal;
+            };
+        }
+
+        // Add delivery attachment modal
+        function addDeliveryAttachment(requestId) {
+            closeDeliveryCompletionModal();
+            
+            const modal = document.createElement('div');
+            modal.className = 'delivery-modal-overlay';
+            modal.innerHTML = `
+                <div class="delivery-modal attachment-modal">
+                    <div class="delivery-modal-header">
+                        <h3>📎 Add Delivery Attachments</h3>
+                    </div>
+                    <div class="delivery-modal-body">
+                        <form id="deliveryAttachmentForm" enctype="multipart/form-data">
+                            <div class="attachment-list" id="deliveryAttachmentList">
+                                <p class="no-attachments">No attachments added yet</p>
+                            </div>
+                            <div class="file-input-container">
+                                <input type="file" id="deliveryFileInput" multiple accept="image/*,.pdf,.doc,.docx" style="display: none;">
+                                <button type="button" class="modal-btn modal-btn-files" onclick="document.getElementById('deliveryFileInput').click()">
+                                    📁 Choose Files (Multiple)
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="delivery-modal-footer">
+                        <button class="modal-btn modal-btn-cancel" onclick="closeDeliveryAttachmentModal()">Cancel</button>
+                        <button class="modal-btn modal-btn-submit" onclick="submitDeliveryAttachments('${requestId}')">Submit</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Handle file selection
+            const fileInput = document.getElementById('deliveryFileInput');
+            fileInput.addEventListener('change', handleDeliveryFileSelection);
+            
+            window.closeDeliveryAttachmentModal = () => {
+                document.body.removeChild(modal);
+                delete window.closeDeliveryAttachmentModal;
+            };
+        }
+
+        // Handle delivery file selection
+        function handleDeliveryFileSelection(event) {
+            const files = Array.from(event.target.files);
+            const attachmentList = document.getElementById('deliveryAttachmentList');
+            
+            if (files.length === 0) {
+                attachmentList.innerHTML = '<p class="no-attachments">No attachments added yet</p>';
+                return;
+            }
+            
+            attachmentList.innerHTML = '';
+            files.forEach((file, index) => {
+                const attachmentItem = document.createElement('div');
+                attachmentItem.className = 'attachment-item';
+                attachmentItem.innerHTML = `
+                    <span class="attachment-name">${file.name}</span>
+                    <button type="button" class="remove-attachment-btn" onclick="removeDeliveryAttachment(${index})">❌</button>
+                `;
+                attachmentList.appendChild(attachmentItem);
+            });
+        }
+
+        // Remove delivery attachment
+        function removeDeliveryAttachment(index) {
+            const fileInput = document.getElementById('deliveryFileInput');
+            const dt = new DataTransfer();
+            const files = Array.from(fileInput.files);
+            
+            files.forEach((file, i) => {
+                if (i !== index) {
+                    dt.items.add(file);
+                }
+            });
+            
+            fileInput.files = dt.files;
+            handleDeliveryFileSelection({ target: fileInput });
+        }
+
+        // Submit delivery attachments
+        async function submitDeliveryAttachments(requestId) {
+            const fileInput = document.getElementById('deliveryFileInput');
+            const files = Array.from(fileInput.files);
+            
+            if (files.length === 0) {
+                alert('Please select at least one file or skip attachment.');
+                return;
+            }
+            
+            const formData = new FormData();
+            files.forEach((file, index) => {
+                formData.append('delivery_attachments', file);
+            });
+            
+            try {
+                const response = await fetch(`/request/${requestId}/delivery-complete`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    closeDeliveryAttachmentModal();
+                    showDeliverySuccessModal('Delivery completed successfully with attachments!');
+                    setTimeout(() => {
+                        location.reload();
+                    }, 2000);
+                } else {
+                    showDeliveryErrorModal(result.message || 'Error completing delivery');
+                }
+            } catch (error) {
+                console.error('Error submitting delivery attachments:', error);
+                showDeliveryErrorModal('Error submitting delivery attachments');
+            }
+        }
+
+        // Skip delivery attachment
+        async function skipDeliveryAttachment(requestId) {
+            closeDeliveryCompletionModal();
+            
+            try {
+                const response = await fetch(`/request/${requestId}/delivery-complete`, {
+                    method: 'POST'
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showDeliverySuccessModal('Delivery completed successfully!');
+                    setTimeout(() => {
+                        location.reload();
+                    }, 2000);
+                } else {
+                    showDeliveryErrorModal(result.message || 'Error completing delivery');
+                }
+            } catch (error) {
+                console.error('Error completing delivery:', error);
+                showDeliveryErrorModal('Error completing delivery');
+            }
+        }
+
+        // Complete delivery (done button)
+        async function completeDelivery(requestId) {
+            closeDeliveryCompletionModal();
+            
+            try {
+                const response = await fetch(`/request/${requestId}/delivery-complete`, {
+                    method: 'POST'
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showDeliverySuccessModal('Delivery completed successfully!');
+                    setTimeout(() => {
+                        location.reload();
+                    }, 2000);
+                } else {
+                    showDeliveryErrorModal(result.message || 'Error completing delivery');
+                }
+            } catch (error) {
+                console.error('Error completing delivery:', error);
+                showDeliveryErrorModal('Error completing delivery');
+            }
+        }
+
+        // Delivery success modal
+        function showDeliverySuccessModal(message) {
+            const modal = document.createElement('div');
+            modal.className = 'delivery-modal-overlay';
+            modal.innerHTML = `
+                <div class="delivery-modal success-modal">
+                    <div class="delivery-modal-header">
+                        <h3>✅ Delivery Completed</h3>
+                    </div>
+                    <div class="delivery-modal-body">
+                        <p>${message}</p>
+                    </div>
+                    <div class="delivery-modal-footer">
+                        <button class="modal-btn modal-btn-confirm" onclick="closeDeliverySuccessModal()">OK</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            window.closeDeliverySuccessModal = () => {
+                document.body.removeChild(modal);
+                delete window.closeDeliverySuccessModal;
+            };
+        }
+
+        // Delivery error modal
+        function showDeliveryErrorModal(message) {
+            const modal = document.createElement('div');
+            modal.className = 'delivery-modal-overlay';
+            modal.innerHTML = `
+                <div class="delivery-modal error-modal">
+                    <div class="delivery-modal-header">
+                        <h3>❌ Error</h3>
+                    </div>
+                    <div class="delivery-modal-body">
+                        <p>${message}</p>
+                    </div>
+                    <div class="delivery-modal-footer">
+                        <button class="modal-btn modal-btn-confirm" onclick="closeDeliveryErrorModal()">OK</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            window.closeDeliveryErrorModal = () => {
+                document.body.removeChild(modal);
+                delete window.closeDeliveryErrorModal;
+            };
+        }
+
+        window.markPickupComplete = async function(pickupId) {
+            console.log('DEBUG: markPickupComplete called with pickupId:', pickupId, 'type:', typeof pickupId);
+            const button = document.querySelector('.pickup-complete-btn[data-pickup-id="' + pickupId + '"]');
+            console.log('DEBUG: Found button:', button);
+            if (!button) {
+                console.log('DEBUG: No button found for pickupId:', pickupId);
+                return;
+            }
+
+            // Show confirmation modal
+            const confirmed = await showPickupConfirmationModal();
+            if (!confirmed) {
+                return; // User clicked Cancel, do nothing
+            }
+
+            const originalText = button.innerHTML;
+            button.innerHTML = '⏳ Processing...';
+            button.disabled = true;
+
+            try {
+                const response = await fetch('/pickup/' + pickupId + '/complete', {
+                    method: 'POST'
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    // Change button to green with "Done"
+                    button.style.backgroundColor = '#28a745';
+                    button.style.color = 'white';
+                    button.style.border = '1px solid #28a745';
+                    button.innerHTML = 'Done';
+                    button.disabled = true;
+
+                    // Show success modal
+                    showPickupSuccessModal();
+                } else {
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                    showPickupErrorModal('Error: ' + result.message);
+                }
+            } catch (error) {
+                button.innerHTML = originalText;
+                button.disabled = false;
+                showPickupErrorModal('Error marking pickup as complete: ' + error.message);
+            }
+        }
+
+        // Delivery completion modal with attachment options
+        async function showDeliveryCompletionModal(requestId) {
+            return new Promise((resolve) => {
+                const modal = document.createElement('div');
+                modal.className = 'modal-overlay';
+                modal.innerHTML = `
+                    <div class="modal-content" style="max-width: 600px; width: 90%;">
+                        <div style="padding: 20px;">
+                            <h3 style="margin: 0 0 15px 0; color: #333;">Mark Delivery Complete</h3>
+                            <p style="margin: 0 0 20px 0; color: #666;">Choose how you want to complete this delivery:</p>
+                            
+                            <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+                                <button type="button" class="button" id="addAttachmentBtn" style="flex: 1; padding: 12px;">
+                                    📎 Add Delivery Attachment
+                                </button>
+                                <button type="button" class="button secondary" id="skipAttachmentBtn" style="flex: 1; padding: 12px;">
+                                    ⏭️ Skip Attachment
+                                </button>
+                            </div>
+                            
+                            <div id="attachmentSection" style="display: none; margin-top: 20px;">
+                                <h4 style="margin: 0 0 15px 0; color: #333;">Delivery Attachments</h4>
+                                
+                                <div class="file-drop-zone" style="border: 2px dashed #ccc; border-radius: 8px; padding: 20px; text-align: center; background: #f9f9f9; cursor: pointer; margin: 15px 0;">
+                                    <div class="drop-zone-content">
+                                        <div style="font-size: 2rem; margin-bottom: 10px;">📷</div>
+                                        <div>
+                                            <p style="margin: 5px 0;">Drop files here or click to browse</p>
+                                            <p style="margin: 5px 0; font-size: 0.9rem; color: #666;">Images and documents, max 3MB each</p>
+                                        </div>
+                                        <div style="margin-top: 10px;">
+                                            <button type="button" class="button secondary" style="font-size: 0.8rem; padding: 4px 8px; margin-right: 4px;" data-camera>📷 Camera</button>
+                                            <button type="button" class="button secondary" style="font-size: 0.8rem; padding: 4px 8px;" data-browse>📁 Browse</button>
+                                        </div>
+                                    </div>
+                                    <input type="file" accept="image/*,.pdf,.doc,.docx" multiple style="display: none;" />
+                                    <div class="file-list" style="margin-top: 15px;"></div>
+                                </div>
+                            </div>
+                            
+                                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                                    <button type="button" class="button secondary" id="cancelBtn" style="background-color: #dc3545; color: white; border-color: #dc3545;">Cancel</button>
+                                    <button type="button" class="button" id="submitBtn" style="display: none; background-color: #28a745; color: white; border-color: #28a745;">Submit</button>
+                                </div>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(modal);
+                
+                // Store selected files
+                let selectedFiles = [];
+                const fileInput = modal.querySelector('input[type="file"]');
+                const fileList = modal.querySelector('.file-list');
+                const dropZone = modal.querySelector('.file-drop-zone');
+                const cameraBtn = modal.querySelector('[data-camera]');
+                const browseBtn = modal.querySelector('[data-browse]');
+                const attachmentSection = modal.querySelector('#attachmentSection');
+                const addAttachmentBtn = modal.querySelector('#addAttachmentBtn');
+                const skipAttachmentBtn = modal.querySelector('#skipAttachmentBtn');
+                const submitBtn = modal.querySelector('#submitBtn');
+                const cancelBtn = modal.querySelector('#cancelBtn');
+                
+                function updateFileList() {
+                    if (selectedFiles.length === 0) {
+                        fileList.innerHTML = '';
+                        return;
+                    }
+                    
+                    fileList.innerHTML = '';
+                    selectedFiles.forEach((file, index) => {
+                        const fileItem = document.createElement('div');
+                        fileItem.style.cssText = 'display: flex; align-items: center; justify-content: space-between; padding: 8px; margin: 4px 0; background: #f8f9fa; border-radius: 4px; border: 1px solid #dee2e6;';
+                        
+                        const fileInfo = document.createElement('div');
+                        fileInfo.style.cssText = 'display: flex; align-items: center; flex: 1;';
+                        
+                        const fileIcon = document.createElement('span');
+                        fileIcon.textContent = '📷';
+                        fileIcon.style.cssText = 'margin-right: 8px;';
+                        
+                        const fileName = document.createElement('span');
+                        fileName.textContent = file.name;
+                        fileName.style.cssText = 'font-size: 0.9rem; color: #495057;';
+                        
+                        const fileSize = document.createElement('span');
+                        fileSize.textContent = `(${(file.size / 1024 / 1024).toFixed(1)}MB)`;
+                        fileSize.style.cssText = 'font-size: 0.8rem; color: #6c757d; margin-left: 8px;';
+                        
+                        fileInfo.appendChild(fileIcon);
+                        fileInfo.appendChild(fileName);
+                        fileInfo.appendChild(fileSize);
+                        
+                        const deleteBtn = document.createElement('button');
+                        deleteBtn.type = 'button';
+                        deleteBtn.className = 'button danger';
+                        deleteBtn.style.cssText = 'font-size: 0.7rem; padding: 2px 6px;';
+                        deleteBtn.textContent = '🗑️';
+                        deleteBtn.title = 'Delete';
+                        deleteBtn.addEventListener('click', () => {
+                            selectedFiles.splice(index, 1);
+                            updateFileList();
+                        });
+                        
+                        fileItem.appendChild(fileInfo);
+                        fileItem.appendChild(deleteBtn);
+                        fileList.appendChild(fileItem);
+                    });
+                }
+                
+                function validateFile(file) {
+                    if (!file.type.startsWith("image/") && !file.type.includes("pdf") && !file.type.includes("doc")) {
+                        alert("Only image files, PDFs, and documents are allowed.");
+                        return false;
+                    }
+                    if (file.size > 3 * 1024 * 1024) {
+                        alert("File too large. Max 3 MB.");
+                        return false;
+                    }
+                    return true;
+                }
+                
+                function addFile(file) {
+                    if (!validateFile(file)) return;
+                    
+                    // Check if file already exists
+                    const exists = selectedFiles.some(f => f.name === file.name && f.size === file.size);
+                    if (exists) {
+                        alert("This file is already selected.");
+                        return;
+                    }
+                    
+                    selectedFiles.push(file);
+                    updateFileList();
+                }
+                
+                // Add attachment button
+                addAttachmentBtn.addEventListener('click', () => {
+                    attachmentSection.style.display = 'block';
+                    submitBtn.style.display = 'inline-block';
+                    addAttachmentBtn.style.display = 'none';
+                    skipAttachmentBtn.style.display = 'none';
+                });
+                
+                // Skip attachment button
+                skipAttachmentBtn.addEventListener('click', () => {
+                    document.body.removeChild(modal);
+                    resolve({ files: [], skip: true });
+                });
+                
+                    // Camera button
+                    cameraBtn.addEventListener('click', () => {
+                        const cameraInput = document.createElement('input');
+                        cameraInput.type = 'file';
+                        cameraInput.accept = 'image/*';
+                        cameraInput.capture = 'environment';
+                        
+                        cameraInput.addEventListener('change', (e) => {
+                            const files = Array.from(e.target.files);
+                            files.forEach(file => addFile(file));
+                            
+                            // Clear the input but don't auto-reopen
+                            cameraInput.value = '';
+                        });
+                        
+                        cameraInput.click();
+                    });
+                
+                    // Browse button
+                    browseBtn.addEventListener('click', () => {
+                        fileInput.click();
+                    });
+                    
+                    // File input change
+                    fileInput.addEventListener('change', (e) => {
+                        const files = Array.from(e.target.files);
+                        files.forEach(file => addFile(file));
+                        
+                        // Clear the input but don't auto-reopen
+                        fileInput.value = '';
+                    });
+                
+                // Click to browse
+                dropZone.addEventListener('click', (e) => {
+                    if (e.target === dropZone || e.target.closest('.drop-zone-content')) {
+                        fileInput.click();
+                    }
+                });
+                
+                // Drag and drop
+                dropZone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    dropZone.style.borderColor = '#007bff';
+                    dropZone.style.background = '#e6f3ff';
+                });
+                
+                dropZone.addEventListener('dragleave', (e) => {
+                    e.preventDefault();
+                    dropZone.style.borderColor = '#ccc';
+                    dropZone.style.background = '#f9f9f9';
+                });
+                
+                dropZone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    dropZone.style.borderColor = '#ccc';
+                    dropZone.style.background = '#f9f9f9';
+                    
+                    const files = Array.from(e.dataTransfer.files);
+                    files.forEach(file => addFile(file));
+                });
+                
+                // Submit button
+                submitBtn.addEventListener('click', () => {
+                    document.body.removeChild(modal);
+                    resolve({ files: selectedFiles, skip: false });
+                });
+                
+                // Cancel button
+                cancelBtn.addEventListener('click', () => {
+                    document.body.removeChild(modal);
+                    resolve(null);
+                });
+            });
+        }
+
+        window.deleteRequest = async function(requestId) {
+            if (!confirm('Are you sure you want to permanently delete request #' + requestId + '? This action cannot be undone!')) {
+                return;
+            }
+
+            const button = document.querySelector('.delete-btn[data-request-id="' + requestId + '"]');
+            if (!button) return;
+
+            const originalText = button.textContent;
+            button.textContent = 'Deleting...';
+            button.disabled = true;
+
+            try {
+                const response = await fetch('/admin/request/' + requestId + '/delete', {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const result = await response.json();
+                console.log('DEBUG: Delete response:', response.status, result);
+
+                if (response.ok && result.success) {
+                    const row = button.closest('tr');
+                    row.style.opacity = '0.5';
+                    row.style.transform = 'scale(0.95)';
+
+                    setTimeout(() => {
+                        alert('Request #' + requestId + ' deleted successfully!');
+                        location.reload();
+                    }, 500);
+                } else {
+                    alert('Error: ' + (result.message || result.error || 'Unknown error'));
+                }
+            } catch (error) {
+                alert('Error deleting request: ' + error.message);
+            } finally {
+                button.textContent = originalText;
+                button.disabled = false;
+            }
+        }
+
+        window.cancelRequest = async function(requestId) {
+            if (!confirm('Are you sure you want to cancel request #' + requestId + '?')) {
+                return;
+            }
+
+            const button = document.querySelector('.cancel-btn[data-request-id="' + requestId + '"]');
+            if (!button) return;
+
+            const originalText = button.textContent;
+            button.textContent = 'Canceling...';
+            button.disabled = true;
+
+            try {
+                const response = await fetch('/request/' + requestId + '/cancel', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('DEBUG: Cancel response:', response.status, result);
+                    
+                    // Update the status display
+                    const statusElement = button.closest('tr').querySelector('.status');
+                    statusElement.textContent = 'CANCELED';
+                    statusElement.className = 'status canceled';
+                    
+                    // Remove the cancel button since request is now canceled
+                    button.remove();
+                    
+                    // Show success message
+                    alert('Request #' + requestId + ' has been canceled successfully!');
+                } else {
+                    const result = await response.text();
+                    console.log('DEBUG: Cancel error response:', response.status, result);
+                    alert('Error canceling request: ' + result);
+                }
+            } catch (error) {
+                alert('Error canceling request: ' + error.message);
+            } finally {
+                button.textContent = originalText;
+                button.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

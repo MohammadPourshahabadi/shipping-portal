@@ -1,0 +1,378 @@
+<%-
+  include("layout", {
+    me,
+    body: `
+      <section class="card">
+        <h1>🗺️ Route Management</h1>
+        <p class="hint">Drag and drop to reorder pickups for optimal route planning</p>
+        
+        <div class="route-controls">
+          <button onclick="saveRouteOrder()" class="button success">💾 Save Route Order</button>
+          <button onclick="resetRouteOrder()" class="button secondary">🔄 Reset to Auto</button>
+          <button onclick="generateRouteGuide()" class="button primary">📧 Generate Route Guide</button>
+        </div>
+
+        <div id="map" style="height: 400px; width: 100%; margin: 20px 0; display: none;"></div>
+
+        <div class="route-list" id="routeList">
+          ${pickups.length === 0 ? '<p>No pending pickups to manage.</p>' : `
+            ${pickups.map((pickup, index) => `
+              <div class="route-item" data-pickup-id="${pickup.id}" draggable="true">
+                <div class="drag-handle">⋮⋮</div>
+                <div class="route-number">${index + 1}</div>
+                <div class="route-content">
+                  <div class="route-header">
+                    <h3>Pickup #${index + 1}</h3>
+                    <span class="request-badge">Request #${pickup.request_id}</span>
+                  </div>
+                  <div class="route-details">
+                    <p><strong>📍 Address:</strong> ${pickup.pickup_address}</p>
+                    ${pickup.pickup_close_time ? `<p><strong>⏰ Close Time:</strong> ${pickup.pickup_close_time}</p>` : ''}
+                    ${pickup.po_number ? `<p><strong>📋 PO Number:</strong> ${pickup.po_number}</p>` : ''}
+                    ${pickup.delivery_name ? `<p><strong>👤 Delivery Name:</strong> ${pickup.delivery_name}</p>` : ''}
+                    ${pickup.note ? `<p><strong>📝 Note:</strong> ${pickup.note}</p>` : ''}
+                    <p><strong>📦 Delivery To:</strong> ${pickup.delivery_address}</p>
+                    <p><strong>👥 Customer:</strong> ${pickup.user_name}</p>
+                  </div>
+                </div>
+                <div class="route-actions">
+                  <button onclick="markPickupComplete(${pickup.id})" class="button small complete-btn" data-pickup-id="${pickup.id}">
+                    ✓ Complete
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          `}
+        </div>
+      </section>
+
+      <style>
+        .route-controls {
+          margin: 20px 0;
+          display: flex;
+          gap: 10px;
+          flex-wrap: wrap;
+        }
+
+        .route-list {
+          display: flex;
+          flex-direction: column;
+          gap: 15px;
+          margin-top: 20px;
+        }
+
+        .route-item {
+          background: white;
+          border: 2px solid #e9ecef;
+          border-radius: 12px;
+          padding: 20px;
+          display: flex;
+          align-items: flex-start;
+          gap: 15px;
+          transition: all 0.3s ease;
+          cursor: move;
+          position: relative;
+        }
+
+        .route-item:hover {
+          border-color: #007bff;
+          box-shadow: 0 4px 12px rgba(0, 123, 255, 0.15);
+          transform: translateY(-2px);
+        }
+
+        .route-item.dragging {
+          opacity: 0.5;
+          transform: rotate(5deg);
+        }
+
+        .route-item.drag-over {
+          border-color: #28a745;
+          background: #f8fff9;
+        }
+
+        .drag-handle {
+          color: #6c757d;
+          font-size: 1.2em;
+          cursor: grab;
+          padding: 5px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          min-width: 30px;
+        }
+
+        .drag-handle:active {
+          cursor: grabbing;
+        }
+
+        .route-number {
+          background: #007bff;
+          color: white;
+          width: 35px;
+          height: 35px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: bold;
+          font-size: 1.1em;
+          flex-shrink: 0;
+        }
+
+        .route-content {
+          flex: 1;
+        }
+
+        .route-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 10px;
+        }
+
+        .route-header h3 {
+          margin: 0;
+          color: #333;
+        }
+
+        .request-badge {
+          background: #6c757d;
+          color: white;
+          padding: 4px 8px;
+          border-radius: 4px;
+          font-size: 0.8em;
+        }
+
+        .route-details p {
+          margin: 5px 0;
+          color: #666;
+          font-size: 0.9em;
+        }
+
+        .route-actions {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          flex-shrink: 0;
+        }
+
+        .complete-btn {
+          background: #f8f9fa !important;
+          color: #6c757d !important;
+          border: 2px solid #dee2e6 !important;
+          transition: all 0.3s ease;
+          padding: 8px 16px;
+          border-radius: 6px;
+          font-size: 0.9em;
+        }
+
+        .complete-btn:hover {
+          background: #e9ecef !important;
+          border-color: #adb5bd !important;
+          transform: translateY(-1px);
+        }
+
+        .complete-btn.completed {
+          background: #28a745 !important;
+          color: white !important;
+          border-color: #28a745 !important;
+        }
+
+        .complete-btn.completed:hover {
+          background: #218838 !important;
+          border-color: #1e7e34 !important;
+        }
+
+        @media (max-width: 768px) {
+          .route-item {
+            flex-direction: column;
+            gap: 10px;
+          }
+          
+          .route-actions {
+            flex-direction: row;
+            justify-content: center;
+          }
+        }
+      </style>
+
+      <script>
+        let draggedElement = null;
+
+        // Drag and drop functionality
+        document.addEventListener('DOMContentLoaded', function() {
+          const routeList = document.getElementById('routeList');
+          const routeItems = document.querySelectorAll('.route-item');
+
+          routeItems.forEach(item => {
+            item.addEventListener('dragstart', handleDragStart);
+            item.addEventListener('dragend', handleDragEnd);
+            item.addEventListener('dragover', handleDragOver);
+            item.addEventListener('drop', handleDrop);
+            item.addEventListener('dragenter', handleDragEnter);
+            item.addEventListener('dragleave', handleDragLeave);
+          });
+        });
+
+        function handleDragStart(e) {
+          draggedElement = this;
+          this.classList.add('dragging');
+          e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragEnd(e) {
+          this.classList.remove('dragging');
+          draggedElement = null;
+        }
+
+        function handleDragOver(e) {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+        }
+
+        function handleDragEnter(e) {
+          e.preventDefault();
+          if (this !== draggedElement) {
+            this.classList.add('drag-over');
+          }
+        }
+
+        function handleDragLeave(e) {
+          this.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+          e.preventDefault();
+          this.classList.remove('drag-over');
+          
+          if (this !== draggedElement) {
+            const routeList = document.getElementById('routeList');
+            const draggedIndex = Array.from(routeList.children).indexOf(draggedElement);
+            const targetIndex = Array.from(routeList.children).indexOf(this);
+            
+            if (draggedIndex < targetIndex) {
+              routeList.insertBefore(draggedElement, this.nextSibling);
+            } else {
+              routeList.insertBefore(draggedElement, this);
+            }
+            
+            updateRouteNumbers();
+          }
+        }
+
+        function updateRouteNumbers() {
+          const routeItems = document.querySelectorAll('.route-item');
+          routeItems.forEach((item, index) => {
+            const numberElement = item.querySelector('.route-number');
+            const headerElement = item.querySelector('.route-header h3');
+            numberElement.textContent = index + 1;
+            headerElement.textContent = `Pickup #${index + 1}`;
+          });
+        }
+
+        async function saveRouteOrder() {
+          const routeItems = document.querySelectorAll('.route-item');
+          const pickupIds = Array.from(routeItems).map(item => item.dataset.pickupId);
+          
+          try {
+            const response = await fetch('/driver/routes/update-order', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ pickupIds })
+            });
+            
+            const result = await response.json();
+            
+            if (response.ok) {
+              alert('Route order saved successfully!');
+            } else {
+              alert('Error: ' + result.error);
+            }
+          } catch (error) {
+            alert('Error saving route order: ' + error.message);
+          }
+        }
+
+        function resetRouteOrder() {
+          if (confirm('Reset to automatic route optimization?')) {
+            location.reload();
+          }
+        }
+
+        async function generateRouteGuide() {
+          if (!confirm('Generate step-by-step route guide based on current order?')) return;
+          
+          try {
+            const response = await fetch('/driver/email-report', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              }
+            });
+            
+            const result = await response.json();
+            
+            if (response.ok) {
+              alert(`Route guide sent successfully! ${result.steps} steps included.`);
+            } else {
+              alert('Error: ' + result.error);
+            }
+          } catch (error) {
+            alert('Error generating route guide: ' + error.message);
+          }
+        }
+
+        // Enhanced pickup completion with visual feedback
+        async function markPickupComplete(pickupId) {
+          const button = document.querySelector('[data-pickup-id="' + pickupId + '"]');
+          if (!button) return;
+
+          // Show loading state
+          const originalText = button.innerHTML;
+          button.innerHTML = '⏳ Processing...';
+          button.disabled = true;
+
+          try {
+            const response = await fetch('/pickup/' + pickupId + '/complete', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              }
+            });
+            
+            const result = await response.json();
+            
+            if (response.ok) {
+              // Visual feedback - turn green
+              button.classList.add('completed');
+              button.innerHTML = '✓ Completed';
+              
+              // After a short delay, remove the item
+              setTimeout(() => {
+                const routeItem = button.closest('.route-item');
+                routeItem.style.opacity = '0.5';
+                routeItem.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                  routeItem.remove();
+                  updateRouteNumbers();
+                }, 300);
+              }, 1000);
+            } else {
+              // Reset button on error
+              button.innerHTML = originalText;
+              button.disabled = false;
+              alert('Error: ' + result.message);
+            }
+          } catch (error) {
+            // Reset button on error
+            button.innerHTML = originalText;
+            button.disabled = false;
+            alert('Error marking pickup as complete: ' + error.message);
+          }
+        }
+      </script>
+    `
+  })
+%>

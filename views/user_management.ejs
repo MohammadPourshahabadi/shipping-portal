@@ -1,0 +1,669 @@
+<%-
+  include("layout", {
+    me,
+    body: `
+      <section class="card">
+        <h2>User Management</h2>
+        <p>Manage users, emails, passwords, and roles.</p>
+        
+        <div class="management-actions">
+          <button id="addUserBtn" class="button success">➕ Add New User</button>
+          <button id="refreshBtn" class="button secondary">🔄 Refresh</button>
+          <button id="testBtn" class="button secondary">🧪 Test JS</button>
+        </div>
+        
+        <div class="user-list">
+          ${users.map(user => `
+            <div class="user-item">
+              <div class="user-info">
+                <h3>${user.display_name} <span class="role-badge ${user.role}">${user.role === 'user' ? 'Regular User' : user.role === 'manager' ? 'Manager' : user.role === 'driver' ? 'Driver' : user.role === 'admin' ? 'Admin' : user.role}</span></h3>
+                <p><strong>Username:</strong> ${user.username}</p>
+                <p><strong>Email:</strong> ${user.email || '<em>No email set</em>'}</p>
+                <p><strong>User ID:</strong> ${user.id}</p>
+              </div>
+        <div class="user-actions">
+          ${user.username !== 'admin' ? `<button data-action="edit" data-user-id="${user.id}" data-display-name="${user.display_name}" data-username="${user.username}" data-email="${user.email || ''}" data-role="${user.role}" class="button small">✏️ Edit</button>` : '<span class="button small disabled">🔒 Protected</span>'}
+          ${user.username !== 'admin' ? `<button data-action="changePassword" data-user-id="${user.id}" data-display-name="${user.display_name}" data-username="${user.username}" class="button small">🔑 Password</button>` : ''}
+          <button data-action="viewPassword" data-user-id="${user.id}" data-display-name="${user.display_name}" data-username="${user.username}" class="button small">👁️ View Pass</button>
+          ${user.username !== 'admin' && user.id !== me.id ? `<button data-action="delete" data-user-id="${user.id}" data-display-name="${user.display_name}" data-username="${user.username}" class="button small danger">🗑️ Delete</button>` : ''}
+        </div>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+      
+      <!-- Add User Modal -->
+      <div id="addUserModal" class="modal" style="display: none;">
+        <div class="modal-content">
+          <h3>Add New User</h3>
+          <form id="addUserForm">
+            <div class="form-group">
+              <label for="newUsername">Username:</label>
+              <input type="text" id="newUsername" name="username" required placeholder="username">
+            </div>
+            <div class="form-group">
+              <label for="newDisplayName">Display Name:</label>
+              <input type="text" id="newDisplayName" name="display_name" required placeholder="Full Name">
+            </div>
+            <div class="form-group">
+              <label for="newEmail">Email:</label>
+              <input type="email" id="newEmail" name="email" placeholder="user@company.com">
+            </div>
+            <div class="form-group">
+              <label for="newRole">Role:</label>
+              <select id="newRole" name="role" required>
+                <option value="">-- Select Role --</option>
+                <option value="user">Regular User</option>
+                <option value="manager">Manager</option>
+                <option value="driver">Driver</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="newPassword">Password:</label>
+              <input type="password" id="newPassword" name="password" required placeholder="Password">
+            </div>
+            <div class="form-actions">
+              <button type="button" onclick="closeModal()" class="button secondary">Cancel</button>
+              <button type="submit" class="button success">Add User</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Edit User Modal -->
+      <div id="editUserModal" class="modal" style="display: none;">
+        <div class="modal-content">
+          <h3>Edit User</h3>
+          <form id="editUserForm">
+            <input type="hidden" id="editUserId" name="userId">
+            <div class="form-group">
+              <label for="editDisplayName">Display Name:</label>
+              <input type="text" id="editDisplayName" name="display_name" required>
+            </div>
+            <div class="form-group">
+              <label for="editUsername">Username:</label>
+              <input type="text" id="editUsername" name="username" required>
+            </div>
+            <div class="form-group">
+              <label for="editEmail">Email:</label>
+              <input type="email" id="editEmail" name="email" placeholder="user@company.com">
+            </div>
+            <div class="form-group">
+              <label for="editRole">Role:</label>
+              <select id="editRole" name="role" required>
+                <option value="user">Regular User</option>
+                <option value="manager">Manager</option>
+                <option value="driver">Driver</option>
+              </select>
+            </div>
+            <div class="form-actions">
+              <button type="button" onclick="closeModal()" class="button secondary">Cancel</button>
+              <button type="submit" class="button">Save Changes</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Change Password Modal -->
+      <div id="changePasswordModal" class="modal" style="display: none;">
+        <div class="modal-content">
+          <h3>Change Password</h3>
+          <form id="changePasswordForm">
+            <input type="hidden" id="changePasswordUserId" name="userId">
+            <div class="form-group">
+              <label for="changePasswordUser">User:</label>
+              <input type="text" id="changePasswordUser" readonly>
+            </div>
+            <div class="form-group">
+              <label for="newPasswordField">New Password:</label>
+              <input type="password" id="newPasswordField" name="password" required placeholder="New password">
+            </div>
+            <div class="form-actions">
+              <button type="button" onclick="closeModal()" class="button secondary">Cancel</button>
+              <button type="submit" class="button">Change Password</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- View Password Modal -->
+      <div id="viewPasswordModal" class="modal" style="display: none;">
+        <div class="modal-content">
+          <h3>View Password</h3>
+          <div class="form-group">
+            <label for="viewPasswordUser">User:</label>
+            <input type="text" id="viewPasswordUser" readonly>
+          </div>
+          <div class="form-group">
+            <label for="viewPasswordField">Password:</label>
+            <input type="text" id="viewPasswordField" readonly>
+          </div>
+          <div class="form-actions">
+            <button type="button" onclick="closeModal()" class="button">Close</button>
+          </div>
+        </div>
+      </div>
+    `
+  })
+%>
+
+<style>
+.management-actions {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.user-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.user-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.user-info h3 {
+  margin: 0 0 8px 0;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.role-badge {
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.role-badge.manager {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.role-badge.driver {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.role-badge.user {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.role-badge.admin {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.user-info p {
+  margin: 4px 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.user-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.button.small {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  min-height: auto;
+}
+
+.button.danger {
+  background: var(--danger);
+  color: white;
+  border: none;
+}
+
+.button.danger:hover {
+  background: #dc2626;
+}
+
+.button.disabled {
+  background: #e5e7eb;
+  color: #9ca3af;
+  cursor: not-allowed;
+  pointer-events: none;
+  border: 1px solid #d1d5db;
+}
+
+.button.disabled:hover {
+  background: #e5e7eb;
+}
+
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: white;
+  padding: 24px;
+  border-radius: 8px;
+  width: 90%;
+  max-width: 400px;
+  box-shadow: var(--shadow-lg);
+}
+
+.modal-content h3 {
+  margin: 0 0 20px 0;
+  color: var(--text);
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.form-group input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.form-group input[readonly] {
+  background: #f3f4f6;
+  color: var(--muted);
+}
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+</style>
+
+<script>
+// Modal management - make globally available
+window.closeModal = function() {
+  console.log('closeModal called');
+  document.querySelectorAll('.modal').forEach(modal => {
+    modal.style.display = 'none';
+  });
+};
+
+function showModal(modalId) {
+  console.log('showModal called with:', modalId);
+  closeModal();
+  
+  const modal = document.getElementById(modalId);
+  if (modal) {
+    modal.style.display = 'flex';
+    console.log('Modal displayed:', modalId);
+  } else {
+    console.error('Modal not found:', modalId);
+  }
+}
+
+// Add User
+function showAddUserModal() {
+  console.log('showAddUserModal called');
+  
+  // Clear the form
+  document.getElementById('addUserForm').reset();
+  
+  // Show the modal
+  showModal('addUserModal');
+  
+  console.log('Modal should be visible now');
+}
+
+// Edit User
+function editUser(userId, displayName, username, email, role) {
+  document.getElementById('editUserId').value = userId;
+  document.getElementById('editDisplayName').value = displayName;
+  document.getElementById('editUsername').value = username;
+  document.getElementById('editEmail').value = email;
+  document.getElementById('editRole').value = role;
+  showModal('editUserModal');
+}
+
+// Change Password
+function changePassword(userId, displayName, username) {
+  document.getElementById('changePasswordUserId').value = userId;
+  document.getElementById('changePasswordUser').value = `${displayName} (${username})`;
+  document.getElementById('newPasswordField').value = '';
+  showModal('changePasswordModal');
+}
+
+// View Password
+function viewPassword(userId, displayName, username) {
+  document.getElementById('viewPasswordUser').value = `${displayName} (${username})`;
+  document.getElementById('viewPasswordField').value = 'Loading...';
+  showModal('viewPasswordModal');
+  
+  // Fetch password
+  fetch(`/admin/user/${userId}/password`)
+    .then(response => {
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
+      return response.json();
+    })
+    .then(data => {
+      if (data.success) {
+        document.getElementById('viewPasswordField').value = data.password;
+      } else {
+        document.getElementById('viewPasswordField').value = 'Error: ' + (data.message || 'Unknown error');
+      }
+    })
+    .catch(error => {
+      console.error('View password error:', error);
+      document.getElementById('viewPasswordField').value = 'Error: ' + error.message;
+    });
+}
+
+// Delete User
+function deleteUser(userId, displayName, username) {
+  if (confirm(`Are you sure you want to delete user "${displayName}" (${username})? This action cannot be undone.`)) {
+    const confirmText = prompt(`Type "DELETE" to confirm deletion of ${username}:`);
+    if (confirmText !== 'DELETE') {
+      alert('Deletion cancelled. You must type "DELETE" exactly to confirm.');
+      return;
+    }
+    
+    fetch(`/admin/user/${userId}`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    })
+    .then(response => {
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
+      return response.json();
+    })
+    .then(data => {
+      if (data.success) {
+        alert('User deleted successfully!');
+        location.reload();
+      } else {
+        alert('Error: ' + (data.message || 'Unknown error'));
+      }
+    })
+    .catch(error => {
+      console.error('Delete user error:', error);
+      alert('Error deleting user: ' + error.message);
+    });
+  }
+}
+
+// Refresh Users
+function refreshUsers() {
+  location.reload();
+}
+
+// Form submissions
+document.addEventListener('DOMContentLoaded', function() {
+  console.log('DOM loaded, setting up user management event listeners...');
+  
+  // Button event listeners
+  const addUserBtn = document.getElementById('addUserBtn');
+  const refreshBtn = document.getElementById('refreshBtn');
+  const testBtn = document.getElementById('testBtn');
+  
+  if (addUserBtn) {
+    addUserBtn.addEventListener('click', function() {
+      console.log('Add User button clicked');
+      showAddUserModal();
+    });
+  } else {
+    console.error('Add User button not found');
+  }
+  
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', function() {
+      console.log('Refresh button clicked');
+      refreshUsers();
+    });
+  }
+  
+  if (testBtn) {
+    testBtn.addEventListener('click', function() {
+      console.log('Test button clicked');
+      alert('JavaScript is working!');
+    });
+  }
+  
+  // User action buttons (edit, delete, etc.) - Event delegation
+  document.addEventListener('click', function(e) {
+    const target = e.target;
+    const action = target.getAttribute('data-action');
+    
+    if (action) {
+      e.preventDefault();
+      const userId = target.getAttribute('data-user-id');
+      const displayName = target.getAttribute('data-display-name');
+      const username = target.getAttribute('data-username');
+      const email = target.getAttribute('data-email');
+      const role = target.getAttribute('data-role');
+      
+      console.log('Action button clicked:', action, 'for user:', userId);
+      
+      switch (action) {
+        case 'edit':
+          editUser(userId, displayName, username, email, role);
+          break;
+        case 'changePassword':
+          changePassword(userId, displayName, username);
+          break;
+        case 'viewPassword':
+          viewPassword(userId, displayName, username);
+          break;
+        case 'delete':
+          deleteUser(userId, displayName, username);
+          break;
+      }
+    }
+  });
+  
+  // Close modal when clicking outside
+  document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('modal')) {
+      closeModal();
+    }
+  });
+
+  // Add event listeners for all cancel buttons
+  document.querySelectorAll('button[onclick="closeModal()"]').forEach(button => {
+    button.addEventListener('click', function(e) {
+      e.preventDefault();
+      console.log('Cancel button clicked');
+      closeModal();
+    });
+  });
+
+  // Close modal on Escape key
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      console.log('Escape key pressed - closing modal');
+      closeModal();
+    }
+  });
+
+  // Add User Form
+  const addUserForm = document.getElementById('addUserForm');
+  if (addUserForm) {
+    addUserForm.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const submitButton = this.querySelector('button[type="submit"]');
+      const originalText = submitButton.textContent;
+      submitButton.textContent = 'Adding...';
+      submitButton.disabled = true;
+      
+      const formData = new FormData(this);
+      const userData = Object.fromEntries(formData.entries());
+      
+      // Basic validation
+      if (!userData.username || !userData.display_name || !userData.role || !userData.password) {
+        alert('Please fill in all required fields.');
+        submitButton.textContent = originalText;
+        submitButton.disabled = false;
+        return;
+      }
+      
+      try {
+        const response = await fetch('/admin/user', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(userData)
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok && result.success) {
+          alert('User added successfully!');
+          location.reload();
+        } else {
+          alert('Error: ' + (result.message || 'Unknown error occurred'));
+        }
+      } catch (error) {
+        console.error('Add user error:', error);
+        alert('Error adding user: ' + error.message);
+      } finally {
+        submitButton.textContent = originalText;
+        submitButton.disabled = false;
+      }
+    });
+  }
+
+  // Edit User Form
+  const editUserForm = document.getElementById('editUserForm');
+  if (editUserForm) {
+    editUserForm.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const submitButton = this.querySelector('button[type="submit"]');
+      const originalText = submitButton.textContent;
+      submitButton.textContent = 'Saving...';
+      submitButton.disabled = true;
+      
+      const formData = new FormData(this);
+      const userData = Object.fromEntries(formData.entries());
+      const userId = userData.userId;
+      delete userData.userId;
+      
+      try {
+        const response = await fetch(`/admin/user/${userId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(userData)
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok && result.success) {
+          alert('User updated successfully!');
+          location.reload();
+        } else {
+          alert('Error: ' + (result.message || 'Unknown error occurred'));
+        }
+      } catch (error) {
+        console.error('Edit user error:', error);
+        alert('Error updating user: ' + error.message);
+      } finally {
+        submitButton.textContent = originalText;
+        submitButton.disabled = false;
+      }
+    });
+  }
+
+  // Change Password Form
+  const changePasswordForm = document.getElementById('changePasswordForm');
+  if (changePasswordForm) {
+    changePasswordForm.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const submitButton = this.querySelector('button[type="submit"]');
+      const originalText = submitButton.textContent;
+      submitButton.textContent = 'Changing...';
+      submitButton.disabled = true;
+      
+      const formData = new FormData(this);
+      const passwordData = Object.fromEntries(formData.entries());
+      
+      if (!passwordData.password || passwordData.password.length < 3) {
+        alert('Password must be at least 3 characters long.');
+        submitButton.textContent = originalText;
+        submitButton.disabled = false;
+        return;
+      }
+      
+      try {
+        const response = await fetch(`/admin/user/${passwordData.userId}/password`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ password: passwordData.password })
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok && result.success) {
+          alert('Password changed successfully!');
+          closeModal();
+        } else {
+          alert('Error: ' + (result.message || 'Unknown error occurred'));
+        }
+      } catch (error) {
+        console.error('Change password error:', error);
+        alert('Error changing password: ' + error.message);
+      } finally {
+        submitButton.textContent = originalText;
+        submitButton.disabled = false;
+      }
+    });
+  }
+  
+  // Close modals when clicking outside
+  document.querySelectorAll('.modal').forEach(modal => {
+    modal.addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeModal();
+      }
+    });
+  });
+});
+</script>

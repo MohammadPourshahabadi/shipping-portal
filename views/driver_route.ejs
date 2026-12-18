@@ -1,0 +1,723 @@
+<%-
+  include("layout", {
+    me,
+    body: `
+      <section class="card">
+        <h1>🗺️ Optimized Driver Route</h1>
+        <p class="hint">Google Maps optimized pickup and delivery route with smart sorting</p>
+        <div class="base-location">
+          <strong>🏠 Base Location:</strong> 3091 Jarrow Ave, L4X 2C6, Canada
+        </div>
+        
+        <div class="route-controls">
+          <button onclick="refreshRoute()" class="button">🔄 Refresh Route</button>
+          <button onclick="toggleMap()" class="button secondary">🗺️ Toggle Map</button>
+          <button onclick="showRoutePopup()" class="button success">📧 Get Route Guide</button>
+        </div>
+
+        <div id="map" style="height: 400px; width: 100%; margin: 20px 0; display: none;"></div>
+
+        <div class="route-sections">
+          ${readyForDelivery.length > 0 ? `
+            <div class="route-section">
+              <h2>📦 Ready for Delivery</h2>
+              <p class="hint">All pickups completed - ready to deliver</p>
+              <div class="delivery-list">
+                ${readyForDelivery.map(delivery => `
+                  <div class="delivery-item">
+                    <div class="delivery-info">
+                      <h3>Request #${delivery.request_id}</h3>
+                      <p><strong>Delivery Address:</strong> ${delivery.delivery_address}</p>
+                      <p><strong>Delivery Date:</strong> ${delivery.delivery_date}</p>
+                      ${delivery.delivery_time ? `<p><strong>Delivery Time:</strong> ${delivery.delivery_time}</p>` : ''}
+                      <p><strong>Customer:</strong> ${delivery.user_name}</p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="route-section">
+            <h2>📋 Pickup Route (Optimized)</h2>
+            <p class="hint">Sorted by close time and Google Maps optimization - starts and ends at base location</p>
+            <div class="route-start-end">
+              <div class="route-point start">
+                <strong>🚀 START:</strong> 3091 Jarrow Ave, L4X 2C6, Canada
+              </div>
+              <div class="route-point end">
+                <strong>🏁 END:</strong> 3091 Jarrow Ave, L4X 2C6, Canada
+              </div>
+            </div>
+            ${pickups.length === 0 ? '<p>No pending pickups.</p>' : `
+              <div class="pickup-list">
+                ${pickups.map((pickup, index) => `
+                  <div class="pickup-item" data-pickup-id="${pickup.id}">
+                    <div class="pickup-number">${index + 1}</div>
+                    <div class="pickup-info">
+                      <h3>Request #${pickup.request_id}</h3>
+                      <p><strong>Pickup Address:</strong> ${pickup.pickup_address}</p>
+                      ${pickup.pickup_close_time ? `<p><strong>Close Time:</strong> ${pickup.pickup_close_time}</p>` : ''}
+                      ${pickup.po_number ? `<p><strong>PO Number:</strong> ${pickup.po_number}</p>` : ''}
+                      ${pickup.delivery_name ? `<p><strong>Delivery Name:</strong> ${pickup.delivery_name}</p>` : ''}
+                      ${pickup.note ? `<p><strong>Note:</strong> ${pickup.note}</p>` : ''}
+                      <p><strong>Delivery Address:</strong> ${pickup.delivery_address}</p>
+                      <p><strong>Customer:</strong> ${pickup.user_name}</p>
+                      ${pickup.coordinates ? `
+                        <p class="coordinates">📍 ${pickup.coordinates.lat.toFixed(6)}, ${pickup.coordinates.lng.toFixed(6)}</p>
+                      ` : ''}
+                    </div>
+                    ${pickup.attachment_path ? `
+                      <div class="pickup-actions">
+                        <a href="${pickup.attachment_path}" target="_blank" class="button secondary">
+                          📎 View Attachment
+                        </a>
+                      </div>
+                    ` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+
+        ${optimizedRoute ? `
+          <div class="route-section">
+            <h2>🚗 Route Details</h2>
+            <div class="route-info">
+              <p><strong>Total Distance:</strong> ${optimizedRoute.legs.reduce((total, leg) => total + leg.distance.value, 0) / 1000} km</p>
+              <p><strong>Estimated Duration:</strong> ${Math.round(optimizedRoute.legs.reduce((total, leg) => total + leg.duration.value, 0) / 60)} minutes</p>
+            </div>
+          </div>
+        ` : ''}
+      </section>
+
+      <style>
+        .route-controls {
+          margin: 20px 0;
+          display: flex;
+          gap: 10px;
+        }
+
+        .base-location {
+          background: #e8f4fd;
+          border: 2px solid #3498db;
+          border-radius: 8px;
+          padding: 15px;
+          margin: 15px 0;
+          text-align: center;
+          font-size: 1.1em;
+          color: #2c3e50;
+        }
+
+        .route-start-end {
+          display: flex;
+          justify-content: space-between;
+          gap: 20px;
+          margin: 15px 0;
+        }
+
+        .route-point {
+          background: #f8f9fa;
+          border: 2px solid #28a745;
+          border-radius: 8px;
+          padding: 12px;
+          text-align: center;
+          flex: 1;
+          font-size: 0.9em;
+        }
+
+        .route-point.start {
+          border-color: #007bff;
+          background: #e3f2fd;
+        }
+
+        .route-point.end {
+          border-color: #dc3545;
+          background: #ffebee;
+        }
+
+        .route-sections {
+          display: flex;
+          flex-direction: column;
+          gap: 30px;
+        }
+
+        .route-section {
+          background: #f8f9fa;
+          padding: 20px;
+          border-radius: 8px;
+          border-left: 4px solid #007bff;
+        }
+
+        .delivery-list, .pickup-list {
+          display: flex;
+          flex-direction: column;
+          gap: 15px;
+        }
+
+        .delivery-item, .pickup-item {
+          background: white;
+          padding: 20px;
+          border-radius: 8px;
+          box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+          gap: 20px;
+        }
+
+        .pickup-number {
+          background: #007bff;
+          color: white;
+          width: 30px;
+          height: 30px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: bold;
+          flex-shrink: 0;
+        }
+
+        .delivery-info, .pickup-info {
+          flex: 1;
+        }
+
+        .delivery-info h3, .pickup-info h3 {
+          margin: 0 0 10px 0;
+          color: #333;
+        }
+
+        .delivery-info p, .pickup-info p {
+          margin: 5px 0;
+          color: #666;
+        }
+
+        .coordinates {
+          font-family: monospace;
+          font-size: 0.9em;
+          color: #888;
+        }
+
+        .delivery-actions, .pickup-actions {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          flex-shrink: 0;
+        }
+
+        .route-info {
+          background: white;
+          padding: 15px;
+          border-radius: 8px;
+          margin-top: 15px;
+        }
+
+        .route-info p {
+          margin: 5px 0;
+          font-size: 1.1em;
+        }
+
+        /* Mobile Responsive Styles */
+        @media (max-width: 992px) {
+          .base-location {
+            font-size: 1rem;
+            padding: 12px;
+          }
+
+          .route-controls {
+            gap: 8px;
+            flex-wrap: wrap;
+          }
+
+          .route-controls .button {
+            font-size: 0.9rem;
+            padding: 10px 16px;
+          }
+
+          .route-sections {
+            gap: 20px;
+          }
+
+          .route-section {
+            padding: 15px;
+          }
+
+          .delivery-list, .pickup-list {
+            gap: 12px;
+          }
+
+          .delivery-item, .pickup-item {
+            padding: 15px;
+            gap: 15px;
+          }
+        }
+
+        @media (max-width: 768px) {
+          .base-location {
+            font-size: 0.95rem;
+            padding: 12px;
+            margin: 10px 0;
+          }
+
+          .route-start-end {
+            flex-direction: column;
+            gap: 10px;
+          }
+
+          .route-controls {
+            flex-direction: column;
+            gap: 10px;
+          }
+
+          .route-controls .button {
+            width: 100%;
+            justify-content: center;
+            padding: 12px;
+            font-size: 0.95rem;
+          }
+
+          .route-sections {
+            gap: 20px;
+          }
+
+          .route-section {
+            padding: 15px;
+          }
+
+          .route-section h2 {
+            font-size: 1.3rem;
+          }
+
+          .delivery-item, .pickup-item {
+            flex-direction: column;
+            gap: 15px;
+            padding: 15px;
+          }
+
+          .pickup-number {
+            width: 35px;
+            height: 35px;
+            font-size: 1.1rem;
+            margin: 0 auto 10px;
+          }
+
+          .delivery-info, .pickup-info {
+            width: 100%;
+          }
+
+          .delivery-info h3, .pickup-info h3 {
+            font-size: 1.1rem;
+          }
+
+          .delivery-info p, .pickup-info p {
+            font-size: 0.9rem;
+          }
+
+          .delivery-actions, .pickup-actions {
+            width: 100%;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 8px;
+          }
+
+          .delivery-actions .button, .pickup-actions .button {
+            flex: 1;
+            min-width: 120px;
+            justify-content: center;
+          }
+
+          .coordinates {
+            font-size: 0.85rem;
+          }
+
+          .route-info {
+            padding: 12px;
+          }
+
+          .route-info p {
+            font-size: 0.95rem;
+          }
+
+          #map {
+            height: 300px !important;
+          }
+        }
+
+        @media (max-width: 480px) {
+          .base-location {
+            font-size: 0.9rem;
+            padding: 10px;
+          }
+
+          .route-point {
+            font-size: 0.85rem;
+            padding: 10px;
+          }
+
+          .route-controls .button {
+            padding: 10px;
+            font-size: 0.9rem;
+          }
+
+          .route-section {
+            padding: 12px;
+          }
+
+          .route-section h2 {
+            font-size: 1.1rem;
+          }
+
+          .delivery-item, .pickup-item {
+            padding: 12px;
+            gap: 12px;
+          }
+
+          .pickup-number {
+            width: 30px;
+            height: 30px;
+            font-size: 1rem;
+          }
+
+          .delivery-info h3, .pickup-info h3 {
+            font-size: 1rem;
+          }
+
+          .delivery-info p, .pickup-info p {
+            font-size: 0.85rem;
+          }
+
+          .delivery-actions .button, .pickup-actions .button {
+            font-size: 0.85rem;
+            padding: 8px 12px;
+            min-width: 100px;
+          }
+
+          .route-info p {
+            font-size: 0.9rem;
+          }
+
+          #map {
+            height: 250px !important;
+          }
+        }
+
+        /* Modal Styles */
+        .modal {
+          position: fixed;
+          z-index: 1000;
+          left: 0;
+          top: 0;
+          width: 100%;
+          height: 100%;
+          background-color: rgba(0,0,0,0.5);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .modal-content {
+          background-color: white;
+          margin: 5% auto;
+          border-radius: 12px;
+          width: 90%;
+          max-width: 1000px;
+          max-height: 90vh;
+          display: flex;
+          flex-direction: column;
+          box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+          padding: 20px 30px;
+          border-bottom: 1px solid #e0e0e0;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          color: white;
+          border-radius: 12px 12px 0 0;
+        }
+
+        .modal-header h2 {
+          margin: 0;
+          color: white;
+        }
+
+        .modal-close {
+          background: none;
+          border: none;
+          font-size: 28px;
+          font-weight: bold;
+          color: white;
+          cursor: pointer;
+          padding: 0;
+          width: 30px;
+          height: 30px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 50%;
+          transition: background-color 0.3s;
+        }
+
+        .modal-close:hover {
+          background-color: rgba(255,255,255,0.2);
+        }
+
+        .modal-body {
+          flex: 1;
+          overflow: hidden;
+        }
+
+        .modal-footer {
+          padding: 20px 30px;
+          border-top: 1px solid #e0e0e0;
+          display: flex;
+          gap: 10px;
+          justify-content: flex-end;
+          background-color: #f8f9fa;
+          border-radius: 0 0 12px 12px;
+        }
+
+        .loading-spinner {
+          border: 4px solid #f3f3f3;
+          border-top: 4px solid #3498db;
+          border-radius: 50%;
+          width: 40px;
+          height: 40px;
+          animation: spin 1s linear infinite;
+          margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive modal */
+        @media (max-width: 768px) {
+          .modal-content {
+            width: 95%;
+            margin: 2% auto;
+            max-height: 95vh;
+          }
+          
+          .modal-header, .modal-footer {
+            padding: 15px 20px;
+          }
+          
+          .modal-footer {
+            flex-direction: column;
+          }
+          
+          .modal-footer button {
+            width: 100%;
+            margin: 5px 0;
+          }
+        }
+      </style>
+
+      <script>
+        let map;
+        let markers = [];
+
+        function initMap() {
+          if (!window.google || !window.google.maps) {
+            console.error('Google Maps API not loaded');
+            return;
+          }
+
+          map = new google.maps.Map(document.getElementById('map'), {
+            zoom: 10,
+            center: { lat: 43.6532, lng: -79.3832 } // Toronto center
+          });
+
+          // Add markers for pickups
+          ${pickups.filter(p => p.coordinates).map((pickup, index) => `
+            const marker${pickup.id} = new google.maps.Marker({
+              position: { lat: ${pickup.coordinates.lat}, lng: ${pickup.coordinates.lng} },
+              map: map,
+              title: 'Pickup: ${pickup.pickup_address.replace(/'/g, "\\'")}',
+              label: '${index + 1}'
+            });
+            markers.push(marker${pickup.id});
+          `).join('')}
+
+          // Add markers for deliveries
+          ${readyForDelivery.filter(d => d.coordinates).map(delivery => `
+            const deliveryMarker${delivery.request_id} = new google.maps.Marker({
+              position: { lat: ${delivery.coordinates.lat}, lng: ${delivery.coordinates.lng} },
+              map: map,
+              title: 'Delivery: ${delivery.delivery_address.replace(/'/g, "\\'")}',
+              label: 'D',
+              icon: {
+                url: 'https://maps.google.com/mapfiles/ms/icons/green-dot.png'
+              }
+            });
+            markers.push(deliveryMarker${delivery.request_id});
+          `).join('')}
+
+          // Fit map to show all markers
+          if (markers.length > 0) {
+            const bounds = new google.maps.LatLngBounds();
+            markers.forEach(marker => bounds.extend(marker.getPosition()));
+            map.fitBounds(bounds);
+          }
+        }
+
+        function toggleMap() {
+          const mapDiv = document.getElementById('map');
+          if (mapDiv.style.display === 'none') {
+            mapDiv.style.display = 'block';
+            if (!map) {
+              initMap();
+            }
+          } else {
+            mapDiv.style.display = 'none';
+          }
+        }
+
+        function refreshRoute() {
+          location.reload();
+        }
+
+        async function generateEmailReport() {
+          if (!confirm('Generate and send step-by-step route guide to your email address?')) return;
+          
+          const button = event.target;
+          showButtonLoading(button, 'Sending...');
+          
+          try {
+            const response = await fetch('/driver/email-report', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              }
+            });
+            
+            const result = await response.json();
+            
+            if (response.ok) {
+              alert(`Route guide sent successfully! ${result.steps} steps included.`);
+            } else {
+              alert('Error: ' + result.error);
+            }
+          } catch (error) {
+            alert('Error generating route guide: ' + error.message);
+          } finally {
+            hideButtonLoading(button);
+          }
+        }
+
+        // Load Google Maps API
+        if (typeof google === 'undefined') {
+          const script = document.createElement('script');
+          script.src = 'https://maps.googleapis.com/maps/api/js?key=${googleMapsApiKey}&callback=initMap';
+          script.async = true;
+          script.defer = true;
+          document.head.appendChild(script);
+        } else {
+          initMap();
+        }
+
+        // Route popup modal functions
+        function showRoutePopup() {
+          const modal = document.getElementById('routeModal');
+          const content = document.getElementById('routeContent');
+          
+          // Show modal
+          modal.style.display = 'block';
+          
+          // Reset content
+          content.innerHTML = 
+            '<div style="text-align: center; padding: 40px;">' +
+              '<div class="loading-spinner"></div>' +
+              '<p>Loading route guide...</p>' +
+            '</div>';
+          
+          // Fetch route content with loading
+          fetchWithLoading('/api/driver/route-content', {}, 'Loading route guide...')
+            .then(response => response.json())
+            .then(data => {
+              if (data.success) {
+                content.innerHTML = data.content;
+              } else {
+                content.innerHTML = 
+                  '<div style="text-align: center; padding: 40px; color: #dc3545;">' +
+                    '<h3>❌ Error</h3>' +
+                    '<p>Failed to load route guide: ' + (data.error || 'Unknown error') + '</p>' +
+                  '</div>';
+              }
+            })
+            .catch(error => {
+              content.innerHTML = 
+                '<div style="text-align: center; padding: 40px; color: #dc3545;">' +
+                  '<h3>❌ Error</h3>' +
+                  '<p>Failed to load route guide: ' + error.message + '</p>' +
+                '</div>';
+            });
+        }
+
+        function closeRouteModal() {
+          document.getElementById('routeModal').style.display = 'none';
+        }
+
+        function printRoute() {
+          const content = document.getElementById('routeContent').innerHTML;
+          const printWindow = window.open('', '_blank');
+          const today = new Date().toLocaleDateString();
+          printWindow.document.write(
+            '<html>' +
+              '<head>' +
+                '<title>Route Guide - ' + today + '</title>' +
+                '<style>' +
+                  'body { font-family: Arial, sans-serif; margin: 20px; }' +
+                  'h2, h3 { color: #333; }' +
+                  '.modal-body { padding: 0; }' +
+                '</style>' +
+              '</head>' +
+              '<body>' +
+                content +
+              '</body>' +
+            '</html>'
+          );
+          printWindow.document.close();
+          printWindow.print();
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+          const modal = document.getElementById('routeModal');
+          if (event.target === modal) {
+            closeRouteModal();
+          }
+        }
+      </script>
+
+      <!-- Route Guide Popup Modal -->
+      <div id="routeModal" class="modal" style="display: none;">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2>🗺️ Route Guide</h2>
+            <button onclick="closeRouteModal()" class="modal-close">&times;</button>
+          </div>
+          <div class="modal-body">
+            <div id="routeContent" style="max-height: 70vh; overflow-y: auto; padding: 20px;">
+              <div style="text-align: center; padding: 40px;">
+                <div class="loading-spinner"></div>
+                <p>Loading route guide...</p>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button onclick="generateEmailReport()" class="button success">📧 Send to Email</button>
+            <button onclick="printRoute()" class="button secondary">🖨️ Print</button>
+            <button onclick="closeRouteModal()" class="button">Close</button>
+          </div>
+        </div>
+      </div>
+    `
+  })
+%>

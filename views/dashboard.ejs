@@ -1,0 +1,26 @@
+<%-
+  include("layout", {
+    me,
+    isDashboard: true,
+    body: `
+      <section class="card">
+        <h1>Welcome to Shipping Portal, ${me.display_name} 
+          <span class="role-badge ${me.role}">${me.role}</span>
+        </h1>
+        <div class="actions">
+          <!-- Users, Managers, Admins can create requests -->
+          ${me.role === "user" || me.role === "manager" || me.role === "admin" ? '<a class="button" href="/request/new">📦 Create a New Request</a>' : ''}
+          
+          <!-- All roles can view requests -->
+          <a class="button secondary" href="/requests">📋 View All Requests</a>
+          
+          <!-- Driver-specific features -->
+          ${me.role === "driver" ? '<a class="button primary" href="/driver/route">🗺️ Optimized Route</a>' : ''}
+          
+          <!-- Admin-only features -->
+          ${me.role === "admin" ? '<a class="button secondary" href="/admin/users">👥 Manage Users</a>' : ''}
+        </div>
+      </section>
+    `
+  })
+%>

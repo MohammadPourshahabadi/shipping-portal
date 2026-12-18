@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EJ Walsh Shipping Portal</title>
+  <link rel="icon" type="image/x-icon" href="/images/favicon/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/public/css/styles.css" />
+  <style>
+    /* Global Loading Indicator */
+    .global-loading {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.7);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .loading-overlay {
+      background: white;
+      padding: 40px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      max-width: 300px;
+      width: 90%;
+    }
+
+    .loading-spinner-large {
+      width: 50px;
+      height: 50px;
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #3498db;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    .loading-text {
+      font-size: 18px;
+      font-weight: 500;
+      color: #333;
+      margin: 0;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Custom Header Styling */
+    .custom-header {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), 
+                        url('/images/header/company-header.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      min-height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 30px 40px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .header-logo {
+      height: 60px;
+      width: auto;
+      filter: brightness(1.1) contrast(1.1);
+      transition: transform 0.3s ease;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 5px;
+    }
+
+    .header-logo:hover {
+      transform: scale(1.05);
+    }
+
+    .header-logo-alt {
+      height: 50px;
+      width: auto;
+      filter: brightness(1.1) contrast(1.1);
+      transition: transform 0.3s ease;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 5px;
+    }
+
+    .header-logo-alt:hover {
+      transform: scale(1.05);
+    }
+
+    /* Fallback for missing images */
+    .header-logo:not([src]),
+    .header-logo[src=""],
+    .header-logo-alt:not([src]),
+    .header-logo-alt[src=""] {
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px dashed rgba(255, 255, 255, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .header-logo:not([src])::after,
+    .header-logo[src=""]::after {
+      content: "EJ Walsh";
+    }
+
+    .header-logo-alt:not([src])::after,
+    .header-logo-alt[src=""]::after {
+      content: "Logo";
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .header-nav .button {
+      background: rgba(255, 255, 255, 0.9);
+      color: #333;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .header-nav .button:hover {
+      background: white;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    /* White Background */
+    body {
+      background-color: white !important;
+      background: white !important;
+    }
+
+    html {
+      background-color: white !important;
+      background: white !important;
+    }
+
+    main {
+      background-color: white;
+    }
+
+    /* Header Title Styling */
+    .header-title {
+      color: white;
+      font-size: 28px;
+      font-weight: 700;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+      margin: 0;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .custom-header {
+        padding: 15px 20px;
+        min-height: 100px;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .header-brand {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+      }
+
+      .header-title {
+        font-size: 24px;
+      }
+
+      .header-nav {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .custom-header {
+        padding: 10px 15px;
+        min-height: 80px;
+      }
+
+      .header-title {
+        font-size: 20px;
+      }
+
+      .header-nav .button {
+        padding: 8px 16px;
+        font-size: 14px;
+      }
+    }
+
+    /* Button loading states */
+    .button.loading {
+      position: relative;
+      color: transparent;
+      pointer-events: none;
+    }
+
+    .button.loading::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 20px;
+      height: 20px;
+      margin: -10px 0 0 -10px;
+      border: 2px solid #ffffff;
+      border-top: 2px solid transparent;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    /* Form loading states */
+    .form-loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .form-loading::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.8);
+      z-index: 10;
+    }
+
+    /* Upload Modal Styles */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      max-width: 500px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      color: #333;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #666;
+      padding: 0;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      color: #333;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .modal-footer {
+      padding: 20px;
+      border-top: 1px solid #eee;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .upload-options {
+      display: flex;
+      gap: 15px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+
+    .upload-btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 15px 20px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      background: white;
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .camera-btn {
+      border-color: #4CAF50;
+      color: #4CAF50;
+    }
+
+    .camera-btn:hover {
+      background: #4CAF50;
+      color: white;
+    }
+
+    .file-btn {
+      border-color: #2196F3;
+      color: #2196F3;
+    }
+
+    .file-btn:hover {
+      background: #2196F3;
+      color: white;
+    }
+
+    .skip-btn {
+      border-color: #FF9800;
+      color: #FF9800;
+    }
+
+    .skip-btn:hover {
+      background: #FF9800;
+      color: white;
+    }
+
+    .file-preview {
+      margin-top: 20px;
+      padding: 15px;
+      border: 2px dashed #ddd;
+      border-radius: 8px;
+      text-align: center;
+      background: #f9f9f9;
+    }
+
+    .file-preview img {
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+
+    .file-preview p {
+      margin: 10px 0;
+      color: #666;
+      font-weight: 500;
+    }
+
+    @media (max-width: 600px) {
+      .upload-options {
+        flex-direction: column;
+      }
+      
+      .upload-btn {
+        min-width: auto;
+      }
+    }
+
+    /* Completion Button States */
+    .complete-btn {
+      background: #6c757d;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .complete-btn:hover {
+      background: #5a6268;
+    }
+
+    .complete-btn.completed {
+      background: #28a745;
+      color: white;
+    }
+
+    .complete-btn.completed:hover {
+      background: #218838;
+    }
+
+    .complete-btn.completed::before {
+      content: "✓ ";
+      font-weight: bold;
+    }
+
+    /* Photo Viewer Modal */
+    .photo-viewer-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.9);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .photo-viewer-content {
+      max-width: 90%;
+      max-height: 90%;
+      position: relative;
+    }
+
+    .photo-viewer-content img {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 8px;
+    }
+
+    .photo-viewer-close {
+      position: absolute;
+      top: -40px;
+      right: 0;
+      background: white;
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      font-size: 24px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-viewer-actions {
+      position: absolute;
+      bottom: -60px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+    }
+
+    .photo-viewer-actions button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .photo-viewer-actions button:hover {
+      background: #0056b3;
+    }
+
+    /* Attachment Actions */
+    .attachment-actions {
+      display: inline-flex;
+      gap: 5px;
+      margin-left: 8px;
+      align-items: center;
+    }
+
+    .view-btn, .download-btn {
+      padding: 4px 8px;
+      font-size: 12px;
+      border-radius: 3px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .view-btn {
+      background: #17a2b8;
+      color: white;
+    }
+
+    .view-btn:hover {
+      background: #138496;
+    }
+
+    .download-btn {
+      background: #28a745;
+      color: white;
+    }
+
+    .download-btn:hover {
+      background: #218838;
+    }
+
+    /* Attachment indicator (fallback) */
+    .attachment-indicator {
+      display: inline-block;
+      margin-left: 8px;
+      color: #007bff;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .attachment-indicator:hover {
+      color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <!-- Global Loading Indicator -->
+  <div id="globalLoading" class="global-loading" style="display: none;">
+    <div class="loading-overlay">
+      <div class="loading-spinner-large"></div>
+      <div class="loading-text">Loading...</div>
+    </div>
+  </div>
+
+  <!-- Upload Popup Modal -->
+  <div id="upload-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-content upload-modal">
+      <div class="modal-header">
+        <h3 id="upload-modal-title">Upload Attachment</h3>
+        <button class="modal-close" onclick="closeUploadModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="upload-modal-message">Do you want to attach a photo or document?</p>
+        <div class="upload-options">
+          <button class="upload-btn camera-btn" onclick="openCamera()">
+            📷 Take Photo
+          </button>
+          <button class="upload-btn file-btn" onclick="openFilePicker()">
+            📁 Choose File
+          </button>
+          <button class="upload-btn skip-btn" onclick="skipUpload()">
+            ⏭️ Skip
+          </button>
+        </div>
+        <div id="file-preview" class="file-preview" style="display: none;">
+          <img id="preview-image" style="max-width: 200px; max-height: 200px; display: none;">
+          <p id="preview-filename"></p>
+          <button class="button secondary" onclick="clearFile()">Remove File</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="button secondary" onclick="closeUploadModal()">Cancel</button>
+        <button class="button primary" id="confirm-upload" onclick="confirmUpload()" disabled>
+          Complete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden file inputs -->
+  <input type="file" id="hidden-file-input" accept="image/*,.pdf,.doc,.docx" style="display: none;">
+  <input type="file" id="hidden-camera-input" accept="image/*" capture="environment" style="display: none;">
+
+  <!-- Photo Viewer Modal -->
+  <div id="photo-viewer-modal" class="photo-viewer-modal" style="display: none;">
+    <div class="photo-viewer-content">
+      <button class="photo-viewer-close" onclick="closePhotoViewer()">&times;</button>
+      <img id="photo-viewer-image" src="" alt="Attachment">
+      <div class="photo-viewer-actions">
+        <button onclick="downloadPhoto()">📥 Download</button>
+        <button onclick="closePhotoViewer()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="custom-header">
+    <div class="header-brand">
+    </div>
+    <nav class="header-nav">
+      <% if (typeof me !== 'undefined' && me) { %>
+        <% if (typeof isDashboard === 'undefined' || !isDashboard) { %>
+          <a href="/dashboard" class="button">← Back</a>
+        <% } else { %>
+          <form action="/logout" method="post" style="display:inline;">
+            <button type="submit" class="button">Logout</button>
+          </form>
+        <% } %>
+      <% } %>
+    </nav>
+  </header>
+
+
+  <main>
+    <%- body %>
+  </main>
+
+  <script>
+    // Global loading functions
+    function showGlobalLoading(message = 'Loading...') {
+      const loading = document.getElementById('globalLoading');
+      const loadingText = loading.querySelector('.loading-text');
+      loadingText.textContent = message;
+      loading.style.display = 'flex';
+    }
+
+    function hideGlobalLoading() {
+      const loading = document.getElementById('globalLoading');
+      loading.style.display = 'none';
+    }
+
+    function showButtonLoading(button, text = 'Loading...') {
+      const originalText = button.textContent;
+      button.setAttribute('data-original-text', originalText);
+      button.textContent = text;
+      button.classList.add('loading');
+      button.disabled = true;
+    }
+
+    function hideButtonLoading(button) {
+      const originalText = button.getAttribute('data-original-text');
+      if (originalText) {
+        button.textContent = originalText;
+        button.removeAttribute('data-original-text');
+      }
+      button.classList.remove('loading');
+      button.disabled = false;
+    }
+
+    function showFormLoading(form) {
+      form.classList.add('form-loading');
+    }
+
+    function hideFormLoading(form) {
+      form.classList.remove('form-loading');
+    }
+
+    // Enhanced fetch with loading
+    async function fetchWithLoading(url, options = {}, loadingMessage = 'Loading...') {
+      showGlobalLoading(loadingMessage);
+      try {
+        const response = await fetch(url, options);
+        return response;
+      } finally {
+        hideGlobalLoading();
+      }
+    }
+
+    // Upload Modal Functions
+    let currentUploadFile = null;
+    let currentUploadCallback = null;
+
+    function showUploadPopup(message) {
+      return new Promise((resolve) => {
+        currentUploadCallback = resolve;
+        document.getElementById('upload-modal-message').textContent = message;
+        document.getElementById('upload-modal').style.display = 'flex';
+        document.getElementById('file-preview').style.display = 'none';
+        document.getElementById('confirm-upload').disabled = true;
+        currentUploadFile = null;
+      });
+    }
+
+    function closeUploadModal() {
+      document.getElementById('upload-modal').style.display = 'none';
+      if (currentUploadCallback) {
+        currentUploadCallback(null);
+        currentUploadCallback = null;
+      }
+    }
+
+    function openCamera() {
+      document.getElementById('hidden-camera-input').click();
+    }
+
+    function openFilePicker() {
+      document.getElementById('hidden-file-input').click();
+    }
+
+    function skipUpload() {
+      closeUploadModal();
+    }
+
+    function clearFile() {
+      currentUploadFile = null;
+      document.getElementById('file-preview').style.display = 'none';
+      document.getElementById('preview-image').style.display = 'none';
+      document.getElementById('confirm-upload').disabled = true;
+    }
+
+    function confirmUpload() {
+      closeUploadModal();
+    }
+
+    // Handle file selection
+    document.getElementById('hidden-file-input').addEventListener('change', function(e) {
+      handleFileSelection(e.target.files[0]);
+    });
+
+    document.getElementById('hidden-camera-input').addEventListener('change', function(e) {
+      handleFileSelection(e.target.files[0]);
+    });
+
+    function handleFileSelection(file) {
+      if (!file) return;
+
+      currentUploadFile = file;
+      document.getElementById('file-preview').style.display = 'block';
+      document.getElementById('preview-filename').textContent = file.name;
+      document.getElementById('confirm-upload').disabled = false;
+
+      // Show image preview if it's an image
+      if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          document.getElementById('preview-image').src = e.target.result;
+          document.getElementById('preview-image').style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+      } else {
+        document.getElementById('preview-image').style.display = 'none';
+      }
+    }
+
+    // Override the confirmUpload function to return the file
+    function confirmUpload() {
+      if (currentUploadCallback) {
+        currentUploadCallback(currentUploadFile);
+        currentUploadCallback = null;
+      }
+      document.getElementById('upload-modal').style.display = 'none';
+    }
+
+    // Attachment Functions
+    function viewAttachment(attachmentPath) {
+      // Properly encode the path and open in new tab/window
+      const encodedPath = encodeURI(attachmentPath);
+      window.open(encodedPath, '_blank');
+    }
+
+    function downloadAttachment(attachmentPath) {
+      // Create download link with proper encoding
+      const link = document.createElement('a');
+      link.href = encodeURI(attachmentPath);
+      link.download = attachmentPath.split('/').pop() || 'attachment';
+      link.target = '_blank';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Photo Viewer Functions (kept for backward compatibility)
+    function showPhotoViewer(imagePath) {
+      document.getElementById('photo-viewer-image').src = imagePath;
+      document.getElementById('photo-viewer-modal').style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePhotoViewer() {
+      document.getElementById('photo-viewer-modal').style.display = 'none';
+      document.body.style.overflow = 'auto';
+    }
+
+    function downloadPhoto() {
+      const imagePath = document.getElementById('photo-viewer-image').src;
+      const link = document.createElement('a');
+      link.href = imagePath;
+      link.download = 'attachment';
+      link.click();
+    }
+
+    // Close photo viewer when clicking outside
+    document.getElementById('photo-viewer-modal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closePhotoViewer();
+      }
+    });
+
+    // Add event listeners for attachment buttons
+    document.addEventListener('click', function(e) {
+      if (e.target.classList.contains('view-btn')) {
+        const attachmentPath = e.target.getAttribute('data-attachment-path');
+        if (attachmentPath) {
+          viewAttachment(attachmentPath);
+        }
+      } else if (e.target.classList.contains('download-btn')) {
+        const attachmentPath = e.target.getAttribute('data-attachment-path');
+        if (attachmentPath) {
+          downloadAttachment(attachmentPath);
+        }
+      }
+    });
+
+    // Mark pickup as complete
+    async function markPickupComplete(pickupId) {
+      if (!confirm('Mark this pickup as complete?')) return;
+      
+      // Show upload popup
+      const attachmentFile = await showUploadPopup('Pickup completed! Do you want to attach a photo or document?');
+      
+      const button = event.target;
+      showButtonLoading(button, 'Completing...');
+      
+      try {
+        // Create FormData for file upload
+        const formData = new FormData();
+        if (attachmentFile) {
+          formData.append('attachment', attachmentFile);
+        }
+
+        const response = await fetch(`/pickup/${pickupId}/complete`, {
+          method: 'POST',
+          body: formData
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+          // Update button to show completed state
+          button.classList.add('completed');
+          button.textContent = '✓ Completed';
+          button.disabled = true;
+          
+          if (attachmentFile) {
+            alert('Pickup completed with attachment!');
+          } else {
+            alert('Pickup marked as complete!');
+          }
+          
+          // Reload after a short delay to show the completed state
+          setTimeout(() => {
+            location.reload();
+          }, 1000);
+        } else {
+          alert('Error: ' + (result.message || 'Unknown error'));
+        }
+      } catch (error) {
+        alert('Error marking pickup as complete: ' + error.message);
+      } finally {
+        hideButtonLoading(button);
+      }
+    }
+
+    // Mark delivery as complete with attachment option
+    async function markDeliveryComplete(requestId) {
+      if (!confirm('Mark delivery as complete? This will complete the entire request.')) return;
+      
+      // Show upload popup
+      const attachmentFile = await showUploadPopup('Delivery completed! Do you want to attach a photo or document?');
+      
+      const button = event.target;
+      showButtonLoading(button, 'Completing...');
+      
+      try {
+        // Create FormData for file upload
+        const formData = new FormData();
+        if (attachmentFile) {
+          formData.append('attachment', attachmentFile);
+        }
+
+        const response = await fetch(`/request/${requestId}/delivery-complete`, {
+          method: 'POST',
+          body: formData
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+          // Update button to show completed state
+          button.classList.add('completed');
+          button.textContent = '✓ Completed';
+          button.disabled = true;
+          
+          if (attachmentFile) {
+            alert('Delivery completed with attachment!');
+          } else {
+            alert('Delivery marked as complete!');
+          }
+          
+          // Reload after a short delay to show the completed state
+          setTimeout(() => {
+            location.reload();
+          }, 1000);
+        } else {
+          alert('Error: ' + (result.message || 'Unknown error'));
+        }
+      } catch (error) {
+        alert('Error marking delivery as complete: ' + error.message);
+      } finally {
+        hideButtonLoading(button);
+      }
+    }
+  </script>
+</body>
+</html>
