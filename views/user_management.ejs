@@ -23,8 +23,7 @@
               </div>
         <div class="user-actions">
           ${user.username !== 'admin' ? `<button data-action="edit" data-user-id="${user.id}" data-display-name="${user.display_name}" data-username="${user.username}" data-email="${user.email || ''}" data-role="${user.role}" class="button small">✏️ Edit</button>` : '<span class="button small disabled">🔒 Protected</span>'}
-          ${user.username !== 'admin' ? `<button data-action="changePassword" data-user-id="${user.id}" data-display-name="${user.display_name}" data-username="${user.username}" class="button small">🔑 Password</button>` : ''}
-          <button data-action="viewPassword" data-user-id="${user.id}" data-display-name="${user.display_name}" data-username="${user.username}" class="button small">👁️ View Pass</button>
+          ${user.username !== 'admin' ? `<button data-action="changePassword" data-user-id="${user.id}" data-display-name="${user.display_name}" data-username="${user.username}" class="button small">🔑 Reset Password</button>` : ''}
           ${user.username !== 'admin' && user.id !== me.id ? `<button data-action="delete" data-user-id="${user.id}" data-display-name="${user.display_name}" data-username="${user.username}" class="button small danger">🗑️ Delete</button>` : ''}
         </div>
             </div>
@@ -123,24 +122,6 @@
               <button type="submit" class="button">Change Password</button>
             </div>
           </form>
-        </div>
-      </div>
-
-      <!-- View Password Modal -->
-      <div id="viewPasswordModal" class="modal" style="display: none;">
-        <div class="modal-content">
-          <h3>View Password</h3>
-          <div class="form-group">
-            <label for="viewPasswordUser">User:</label>
-            <input type="text" id="viewPasswordUser" readonly>
-          </div>
-          <div class="form-group">
-            <label for="viewPasswordField">Password:</label>
-            <input type="text" id="viewPasswordField" readonly>
-          </div>
-          <div class="form-actions">
-            <button type="button" onclick="closeModal()" class="button">Close</button>
-          </div>
         </div>
       </div>
     `
@@ -361,33 +342,6 @@ function changePassword(userId, displayName, username) {
   showModal('changePasswordModal');
 }
 
-// View Password
-function viewPassword(userId, displayName, username) {
-  document.getElementById('viewPasswordUser').value = `${displayName} (${username})`;
-  document.getElementById('viewPasswordField').value = 'Loading...';
-  showModal('viewPasswordModal');
-  
-  // Fetch password
-  fetch(`/admin/user/${userId}/password`)
-    .then(response => {
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-      }
-      return response.json();
-    })
-    .then(data => {
-      if (data.success) {
-        document.getElementById('viewPasswordField').value = data.password;
-      } else {
-        document.getElementById('viewPasswordField').value = 'Error: ' + (data.message || 'Unknown error');
-      }
-    })
-    .catch(error => {
-      console.error('View password error:', error);
-      document.getElementById('viewPasswordField').value = 'Error: ' + error.message;
-    });
-}
-
 // Delete User
 function deleteUser(userId, displayName, username) {
   if (confirm(`Are you sure you want to delete user "${displayName}" (${username})? This action cannot be undone.`)) {
@@ -482,9 +436,6 @@ document.addEventListener('DOMContentLoaded', function() {
           break;
         case 'changePassword':
           changePassword(userId, displayName, username);
-          break;
-        case 'viewPassword':
-          viewPassword(userId, displayName, username);
           break;
         case 'delete':
           deleteUser(userId, displayName, username);

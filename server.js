@@ -2781,8 +2781,8 @@ app.post("/admin/user", requireAuth, async (req, res) => {
       // Insert user
       await new Promise((resolve, reject) => {
         db.run(
-          `INSERT INTO users (username, password_hash, password_plain, display_name, email, role) VALUES (?, ?, ?, ?, ?, ?)`,
-          [username.toLowerCase(), hashedPassword, password, display_name, email || null, role],
+          `INSERT INTO users (username, password_hash, display_name, email, role) VALUES (?, ?, ?, ?, ?)`,
+          [username.toLowerCase(), hashedPassword, display_name, email || null, role],
           function(err) {
             if (err) return reject(err);
             resolve();
@@ -3024,7 +3024,7 @@ app.put("/admin/user/:id/password", requireAuth, async (req, res) => {
 
       // Update password
       await new Promise((resolve, reject) => {
-        db.run(`UPDATE users SET password_hash = ?, password_plain = ? WHERE id = ?`, [hashedPassword, password, userId], function(err) {
+        db.run(`UPDATE users SET password_hash = ?, password_plain = NULL WHERE id = ?`, [hashedPassword, userId], function(err) {
           if (err) return reject(err);
           if (this.changes === 0) {
             return reject(new Error("User not found"));
@@ -3038,54 +3038,6 @@ app.put("/admin/user/:id/password", requireAuth, async (req, res) => {
   } catch (err) {
     console.error("Change password error:", err);
     res.status(500).json({ message: "Error changing password." });
-  }
-});
-
-// View user password (for admins - this is a security feature for admin access)
-app.get("/admin/user/:id/password", requireAuth, async (req, res) => {
-  try {
-    const me = await getUserById(req.session.userId);
-    if (me.role !== "admin") {
-      return res.status(403).json({ message: "Only admins can view passwords." });
-    }
-
-    const userId = req.params.id;
-    let user;
-
-    if (process.env.MONGODB_URI || MONGODB_URI) {
-      // Use MongoDB
-      user = await MongoDBFunctions.getUserById(userId);
-      
-      if (!user) {
-        return res.status(404).json({ message: "User not found." });
-      }
-
-      res.json({ 
-        success: true, 
-        password: user.password_plain || "No password stored",
-        message: "This is the user's current password."
-      });
-    } else {
-      // Use SQLite
-      user = await new Promise((resolve, reject) => {
-        db.get(`SELECT username, display_name, password_plain FROM users WHERE id = ?`, [userId], (err, row) =>
-          err ? reject(err) : resolve(row)
-        );
-      });
-
-      if (!user) {
-        return res.status(404).json({ message: "User not found." });
-      }
-
-      res.json({ 
-        success: true, 
-        password: user.password_plain || "No password stored",
-        message: "This is the user's current password."
-      });
-    }
-  } catch (err) {
-    console.error("View password error:", err);
-    res.status(500).json({ message: "Error retrieving password." });
   }
 });
 

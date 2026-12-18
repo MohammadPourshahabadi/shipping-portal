@@ -19,7 +19,7 @@ Published with the company's permission. The live system's data, credentials and
 - **Route control.** The route can be recalculated or reordered by hand, and drivers can generate a daily report.
 - **Frequent-address suggestions** built from past requests.
 - **Scheduled cleanup** of old requests and files.
-- **Security:** bcrypt-hashed passwords, sessions, Helmet headers, rate limiting, input validation with express-validator, CORS allow-list, and secrets loaded only from environment variables.
+- **Security:** passwords stored only as bcrypt hashes (admins reset them, never see them), sessions, Helmet headers, rate limiting, input validation with express-validator, CORS allow-list, and secrets loaded only from environment variables.
 
 | Login | New request |
 | --- | --- |
@@ -68,6 +68,7 @@ Log in as `admin` with the password you set in `ADMIN_PASSWORD`. If you leave it
 | `mongodb*.js`, `db.js` | Database layer (MongoDB and SQLite), schema, migration, GridFS storage |
 | `cleanup-service.js`, `*cleanup*.js` | Scheduled and manual data cleanup |
 | `admin-password.js` | Admin password from the environment |
+| `remove-plaintext-passwords.js` | One-off cleanup for databases created by older versions |
 | `views/` | EJS pages (dashboard, new request, driver route, user management…) |
 | `public/` | CSS, client-side JS, images |
 | `deploy/` | Scripts for a DigitalOcean server (Node, Nginx, SSL) |

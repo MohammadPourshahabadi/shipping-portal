@@ -211,9 +211,9 @@ class MongoDBFunctions {
         { 
           $set: { 
             password_hash: hashedPassword,
-            password_plain: newPassword, // Store plain text password for admin viewing
             updated_at: new Date()
-          } 
+          },
+          $unset: { password_plain: "" } // never keep a readable copy
         }
       );
       
